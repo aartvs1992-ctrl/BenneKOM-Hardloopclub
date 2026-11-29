@@ -148,7 +148,7 @@ export function MemberSheet({ p, onClose }) {
   const hasRun = (p.me ? (data?.prs?.me || []).length && !data?.me?.prefs?.prsHidden : (data?.prs?.[p.bh] || []).length)
     || Object.values(data?.raceResults || {}).some((rows) => rows.some((r) => (p.me ? r.p.me : p.bh && r.p.bh === p.bh)));
   const hasPhotos = (photos || []).some((x) => (x.tags || []).some((t) => (p.me ? t.me : p.bh && t.h === p.bh)));
-  const tabs = [['over', 'Over'], hasRun && ['run', 'Hardlopen'], hasPhotos && ['fotos', "Foto's"]].filter(Boolean);
+  const tabs = [['over', 'Over'], hasPhotos && ['fotos', "Foto's"], hasRun && ['run', 'Tijden']].filter(Boolean);
   const cur = tabs.some(([k]) => k === tab) ? tab : 'over';
   return (
     <div className="sheet-bg" onClick={onClose}>

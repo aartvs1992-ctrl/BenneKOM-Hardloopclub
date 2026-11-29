@@ -13,14 +13,13 @@ import { reloadBadges } from '@/lib/useBadges';
 
 export default function Profiel() {
   const { local, updateLocal, refresh, toast } = useApp();
-  // Tabbladen op je profiel; de laatste keuze onthouden we op dit toestel
-  const [tab, setTabRaw] = useState('run');
+  // Tabbladen op je profiel: altijd eerst 'Over mij' (de vragen); ?tab=… kan direct een ander tabblad openen
+  const [tab, setTabRaw] = useState('over');
   useEffect(() => {
     const q = new URLSearchParams(location.search).get('tab');
-    let t = q; try { t = t || localStorage.getItem('bk-profiel-tab'); } catch {}
-    if (['run', 'badges', 'fotos', 'over'].includes(t)) setTabRaw(t);
+    if (['run', 'badges', 'fotos', 'over'].includes(q)) setTabRaw(q);
   }, []);
-  const setTab = (t) => { setTabRaw(t); try { localStorage.setItem('bk-profiel-tab', t); } catch {} };
+  const setTab = setTabRaw;
   const [prof, setProf] = useState(undefined); // undefined = laden, null = nog geen profiel
   const EMPTY = { first_name: '', last_name: '', email: '', song: '', member_since: '', fun_fact: '', work: '', best_run: '' };
   const [f, setF] = useState(EMPTY);
@@ -145,7 +144,7 @@ export default function Profiel() {
       {prof && !cropFile && (
         <>
           <div className="seg prof-tabs" role="tablist" aria-label="Profiel">
-            {[['run', 'Hardlopen'], ['badges', 'Badges'], ['fotos', "Foto's"], ['over', 'Over mij']].map(([k, l]) => (
+            {[['over', 'Over mij'], ['badges', 'Badges'], ['fotos', "Foto's"], ['run', 'Tijden']].map(([k, l]) => (
               <button key={k} role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>
             ))}
           </div>
