@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from './AppProvider';
 import { EventRow } from './ui';
@@ -18,16 +18,45 @@ const goalLabel = (min) => Math.floor(min / 60) + ':' + String(min % 60).padStar
 const kmLabel = (k, d = 0) => k.toFixed(d).replace('.', ',');
 const BAR_SCALE = 170; // minuten: de zwaarste sessie vult bijna de hele breedte
 
+// Je keuzes (doel, basis/kort, sessie 3) bewaren we op het toestel én in je profiel,
+// zodat ze er de volgende keer nog staan, ook op een ander toestel. De nieuwste keuze wint.
+const PREFS = 'bk-marathon-prefs';
+const readLocal = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(PREFS) || 'null');
+    if (v) return v;
+    const g = +localStorage.getItem(KEY); // oude opslag: alleen het doel
+    return g ? { marathonGoal: g, t: 0 } : null;
+  } catch { return null; }
+};
+
 export default function MarathonPlan() {
-  const { data } = useApp();
+  const { data, local } = useApp();
   // Doel: eerder gekozen, anders 3:00
   const [goal, setGoal] = useState(180);
   const [variant, setVariant] = useState('base');
   const [s3, setS3] = useState('base');
+  const saveT = useRef(null);
   useEffect(() => {
-    try { const g = +localStorage.getItem(KEY); if (g >= GOAL_MIN && g <= GOAL_MAX) setGoal(g); } catch {}
-  }, []);
-  const pick = (g) => { setGoal(g); try { localStorage.setItem(KEY, String(g)); } catch {} };
+    const a = readLocal(), b = data?.me?.prefs;
+    const p = [a, b].filter((x) => x && x.marathonGoal).sort((x, y) => (y.t || 0) - (x.t || 0))[0];
+    if (!p) return;
+    if (p.marathonGoal >= GOAL_MIN && p.marathonGoal <= GOAL_MAX) setGoal(p.marathonGoal);
+    if (p.marathonVariant) setVariant(p.marathonVariant);
+    if (p.marathonS3) setS3(p.marathonS3);
+  }, [data?.me?.prefs]);
+  const remember = (patch) => {
+    const v = { marathonGoal: goal, marathonVariant: variant, marathonS3: s3, ...patch, t: Date.now() };
+    try { localStorage.setItem(PREFS, JSON.stringify(v)); localStorage.setItem(KEY, String(v.marathonGoal)); } catch {}
+    if (!local?.device || !data?.me) return;
+    clearTimeout(saveT.current); // pas opslaan als je klaar bent met schuiven
+    saveT.current = setTimeout(() => {
+      fetch('/api/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'prefs', device: local.device, prefs: v }) }).catch(() => {});
+    }, 800);
+  };
+  const pick = (g) => { setGoal(g); remember({ marathonGoal: g }); };
+  const pickVariant = (v) => { setVariant(v); remember({ marathonVariant: v }); };
+  const pickS3 = (v) => { setS3(v); remember({ marathonS3: v }); };
 
   const mp = mpPace(goal);
   const days = daysTo(MARATHON.date);
@@ -67,10 +96,10 @@ export default function MarathonPlan() {
           <div><span className="big">{fmt(mp * easyFactor(goal))}</span><span className="lbl">in- en uitlopen /km</span></div>
           <div><span className="big">{fmt(mp * jogFactor(goal))}</span><span className="lbl">dribbel /km</span></div>
         </div>
-        <p className="small muted">Schuif naar je marathondoel. De app onthoudt je keuze.</p>
+        <p className="small muted">Schuif naar je marathondoel. De app onthoudt je keuze, ook de volgende keer dat je hem opent.</p>
         <div className="seg" role="group" aria-label="Variant">
-          <button aria-pressed={variant === 'base'} onClick={() => setVariant('base')}>Basis</button>
-          <button aria-pressed={variant === 'short'} onClick={() => setVariant('short')}>Kort</button>
+          <button aria-pressed={variant === 'base'} onClick={() => pickVariant('base')}>Basis</button>
+          <button aria-pressed={variant === 'short'} onClick={() => pickVariant('short')}>Kort</button>
         </div>
         <p className="small muted">Kort is voor wie minder kilometers maakt of 4 uur of langzamer loopt: één blok minder, dezelfde start en ronde.</p>
       </section>
@@ -90,8 +119,8 @@ export default function MarathonPlan() {
             <p>{s.intro}</p>
             {s.n === 3 && (
               <div className="seg" role="group" aria-label="Vorm van sessie 3">
-                <button aria-pressed={s3 === 'base'} onClick={() => setS3('base')}>{variant === 'short' ? '3 × 30 min' : '3 × 35 min'}</button>
-                <button aria-pressed={s3 === 'long'} onClick={() => setS3('long')}>Doorloper</button>
+                <button aria-pressed={s3 === 'base'} onClick={() => pickS3('base')}>{variant === 'short' ? '3 × 30 min' : '3 × 35 min'}</button>
+                <button aria-pressed={s3 === 'long'} onClick={() => pickS3('long')}>Doorloper</button>
               </div>
             )}
             <p className="mr-what">{v.text}</p>

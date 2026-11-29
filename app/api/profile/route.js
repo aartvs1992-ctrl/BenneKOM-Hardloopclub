@@ -1,6 +1,6 @@
 // Ledenprofiel: naam en profielfoto, gekoppeld aan dit toestel.
 // Met de herstelcode open je hetzelfde profiel op een ander toestel.
-import { all, upsert, remove, putFile, deleteFile, fileUrl } from '@/lib/db';
+import { all, upsert, update, remove, putFile, deleteFile, fileUrl } from '@/lib/db';
 import { displayName } from '@/lib/profiles';
 import { mailReady, makeCode, checkCode, sendCodeMail } from '@/lib/mailcode';
 import { clearSessionCookie } from '@/lib/session';
@@ -84,6 +84,22 @@ export async function POST(req) {
     }
 
     const current = await find(device);
+
+    // Persoonlijke instellingen bewaren (bijv. je marathondoel). Alleen bekende sleutels met geldige waarden.
+    if (b.action === 'prefs') {
+      const cur = await find(device);
+      if (!cur) return bad('Maak eerst een profiel aan.');
+      const x = b.prefs || {};
+      const next = { ...(cur.prefs || {}) };
+      const g = parseInt(x.marathonGoal, 10);
+      if (g >= 120 && g <= 400) next.marathonGoal = g;
+      if (['base', 'short'].includes(x.marathonVariant)) next.marathonVariant = x.marathonVariant;
+      if (['base', 'long'].includes(x.marathonS3)) next.marathonS3 = x.marathonS3;
+      if (Number.isFinite(+x.t)) next.t = +x.t;
+      try { await update('profiles', { device_id: device }, { prefs: next }); }
+      catch (e) { if (/prefs|column/i.test(String(e.message))) return Response.json({ ok: false, setup: true }); throw e; }
+      return Response.json({ ok: true });
+    }
 
     if (b.action === 'delete') {
       if (current?.photo_path) await deleteFile(current.photo_path).catch(() => {});
