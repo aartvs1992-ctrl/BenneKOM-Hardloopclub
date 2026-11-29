@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from './AppProvider';
 import { dparts, TYPE_LABEL } from '@/lib/content';
@@ -122,21 +122,31 @@ export function Avatar({ name = '', src, size = 36, className = '' }) {
 // Rij gezichten met naam; tik op een gezicht voor de ledenkaart
 export function People({ list }) {
   const [open, setOpen] = useState(null);
+  // na de eerste weergave krijgen nieuwe gezichten (bijv. jij na aanmelden) een kleine animatie
+  const ready = useRef(false);
+  useEffect(() => { const t = setTimeout(() => { ready.current = true; }, 400); return () => clearTimeout(t); }, []);
   if (!list?.length) return null;
   return (
     <>
       <ul className="faces">
         {list.map((p, i) => (
-          <li key={i} className={p.me ? 'me' : ''}>
-            <button type="button" onClick={() => setOpen(p)} aria-label={'Bekijk ' + p.name}>
-              <Avatar name={p.name} src={p.avatar} size={52} />
-              <span>{(p.name || '').split(' ')[0]}</span>
-            </button>
-          </li>
+          <Face key={(p.me ? 'me:' : '') + (p.bh || p.name || i)} p={p} isNew={ready.current} onOpen={setOpen} />
         ))}
       </ul>
       {open && <MemberSheet p={open} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+function Face({ p, isNew, onOpen }) {
+  const [fresh] = useState(isNew); // alleen bij de allereerste weergave van dit gezicht
+  return (
+    <li className={(p.me ? 'me' : '') + (fresh ? ' face-new' : '')}>
+      <button type="button" onClick={() => onOpen(p)} aria-label={'Bekijk ' + p.name}>
+        <Avatar name={p.name} src={p.avatar} size={52} />
+        <span>{(p.name || '').split(' ')[0]}</span>
+      </button>
+    </li>
   );
 }
 

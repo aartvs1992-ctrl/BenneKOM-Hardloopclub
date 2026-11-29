@@ -915,3 +915,25 @@ main{will-change:auto}
 .strip a .fimg,.tagged-strip a .fimg{height:100%}
 .strip a .fimg img,.tagged-strip a .fimg img{object-fit:cover}
 @media (prefers-reduced-motion: reduce){.sticky-action{animation:none}.seg.slid::before{transition:none}.fimg img{transition:none}}
+
+/* 5. Aanmelden: het vinkje tekent zich, de knop veert, je gezicht schuift in het rijtje */
+.btn-done{animation:done-pop .38s cubic-bezier(.2,.9,.3,1.4)}
+.btn-done .icon{animation:check-pop .4s cubic-bezier(.2,.9,.3,1.5)}
+.btn-done .icon path{stroke-dasharray:24;animation:check-draw .42s ease .06s backwards}
+@keyframes done-pop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:none}}
+@keyframes check-pop{from{transform:scale(.3) rotate(-15deg)}to{transform:none}}
+@keyframes check-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.faces li.face-new{animation:face-in .45s cubic-bezier(.2,.9,.3,1.3) backwards}
+@keyframes face-in{from{opacity:0;transform:translateY(10px) scale(.6)}to{opacity:1;transform:none}}
+
+/* 6. Eén vaste stijl: kaarten zonder harde rand maar met een zachte schaduw, overal dezelfde afronding */
+:root{--r:16px;--card-shadow:0 1px 2px rgba(7,30,62,.05),0 6px 18px rgba(7,30,62,.06)}
+.panel,.list,.tile{border-color:transparent;box-shadow:var(--card-shadow)}
+.list .row:first-child{border-top:0}
+.chip{border-color:transparent;box-shadow:0 1px 2px rgba(7,30,62,.06),0 0 0 1px var(--line) inset}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--card-shadow:0 0 0 1px rgba(255,255,255,.06)}}
+:root[data-theme="dark"]{--card-shadow:0 0 0 1px rgba(255,255,255,.06)}
+@media (prefers-reduced-motion: reduce){.btn-done,.btn-done .icon,.btn-done .icon path,.faces li.face-new{animation:none}}
+/* 'Samen lopen'-label ook in donker goed leesbaar */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.samenloop{color:var(--ink)}}
+:root[data-theme="dark"] .tag.samenloop{color:var(--ink)}

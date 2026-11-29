@@ -45,7 +45,11 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="nl">
+    <html lang="nl" suppressHydrationWarning>
+      <head>
+        {/* eigen keuze licht/donker (Mijn profiel → Over mij) al toepassen vóór de eerste weergave */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('bk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}" }} />
+      </head>
       <body>
         <AppProvider>
           <Shell>{children}</Shell>

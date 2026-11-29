@@ -9,6 +9,7 @@ import TaggedPhotos from '@/components/TaggedPhotos';
 import { usePhotos } from '@/lib/usePhotos';
 import { MyRaces } from '@/components/RaceResults';
 import { MyPrs } from '@/components/Prs';
+import ThemePicker from '@/components/ThemePicker';
 import { reloadBadges } from '@/lib/useBadges';
 import Icon from '@/components/Icon';
 
@@ -203,6 +204,7 @@ export default function Profiel() {
         <button type="button" className="link" style={{ alignSelf: 'flex-start' }} onClick={() => setPreview(true)}>Bekijk hoe anderen je kaart zien ›</button>
       </form>}
 
+      {prof && tab === 'over' && !cropFile && <ThemePicker />}
       {prof ? (tab === 'over' && !cropFile && (
         <section className="panel">
           <h3>Op een ander toestel</h3>
