@@ -1,5 +1,6 @@
 // Persoonlijke segmenttijden: alleen voor het eigen apparaat
-import { linkFor, effortsFor, sync, disconnect, athleteStats, cachedStats, stravaReady, SEGMENT_ID } from '@/lib/strava';
+import { linkFor, effortsFor, sync, disconnect, athleteStats, cachedStats, stravaReady, SEGMENT_ID, freshToken, get } from '@/lib/strava';
+import { stravaActivityId, timeFromActivity, PR_BY_M } from '@/lib/prs';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,21 @@ export async function POST(req) {
       return Response.json(await payload(device, { note: e.soft ? e.message : 'Strava was even niet bereikbaar.' }));
     }
     return Response.json(await payload(device));
+  }
+  // PR invullen vanuit een Strava-link: tijd en datum uit je eigen activiteit (best effort voor die afstand)
+  if (b.action === 'prFromActivity') {
+    const id = stravaActivityId(b.url), distance = parseInt(b.distance, 10);
+    if (!id) return Response.json({ error: 'Plak een link naar een Strava-activiteit, zoals strava.com/activities/123456789.' }, { status: 400 });
+    if (!PR_BY_M[distance]) return Response.json({ error: 'Kies eerst een afstand.' }, { status: 400 });
+    const link = stravaReady ? await linkFor(device) : null;
+    if (!link) return Response.json({ error: 'Koppel eerst je Strava (bij Challenges), dan kan de app je tijd ophalen. Of vul hem zelf in.' }, { status: 400 });
+    let a;
+    try { a = await get(await freshToken(link), `/activities/${id}`); }
+    catch { return Response.json({ error: 'Deze activiteit kon niet worden opgehaald. Is het jouw activiteit?' }, { status: 400 }); }
+    if (String(a?.athlete?.id) !== String(link.athlete_id)) return Response.json({ error: 'Dit is niet jouw activiteit.' }, { status: 400 });
+    const seconds = timeFromActivity(a, distance);
+    if (!seconds) return Response.json({ error: `In deze activiteit vonden we geen tijd voor de ${PR_BY_M[distance].label}. Vul hem zelf in.` }, { status: 400 });
+    return Response.json({ seconds, date: String(a.start_date_local || '').slice(0, 10) || null, name: a.name || '' });
   }
   return Response.json({ error: 'Onbekende actie.' }, { status: 400 });
 }

@@ -6,6 +6,7 @@ import AvatarCropper from '@/components/AvatarCropper';
 import BadgesPanel from '@/components/BadgesPanel';
 import TaggedPhotos from '@/components/TaggedPhotos';
 import { MyRaces } from '@/components/RaceResults';
+import { MyPrs } from '@/components/Prs';
 import { reloadBadges } from '@/lib/useBadges';
 
 export default function Profiel() {
@@ -124,6 +125,7 @@ export default function Profiel() {
       )}
 
       {prof && !cropFile && <BadgesPanel />}
+      {prof && !cropFile && <MyPrs />}
       {prof && !cropFile && <MyRaces me title="Mijn wedstrijden" />}
       {prof && !cropFile && <TaggedPhotos me title="Jij op de foto" />}
 

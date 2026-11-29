@@ -10,6 +10,7 @@ import { sendPush as pushNow } from '@/lib/push';
 // Meldingen pas versturen nadat het antwoord terug is, zodat de knop meteen reageert
 const sendPush = (...args) => { after(() => pushNow(...args).catch(() => {})); };
 import { profileMap } from '@/lib/profiles';
+import { PR_BY_M, stravaActivityId } from '@/lib/prs';
 import { mealOptions, saveParticipant, clearMeal, eventPrice } from '@/lib/meals';
 
 export const dynamic = 'force-dynamic';
@@ -105,6 +106,28 @@ export async function POST(req) {
         const day = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : null;
         if (!day || day > new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' })) return bad('Kies de datum van je test (niet in de toekomst).');
         await insert('cooper_results', { device_id: device, name, test_date: day, meters });
+        break;
+      }
+      // All-time PR invullen, aanpassen of weghalen
+      case 'setPr': {
+        if (!name) return bad('Maak eerst een profiel aan.');
+        const distance = parseInt(b.distance, 10), seconds = parseInt(b.seconds, 10);
+        if (!PR_BY_M[distance]) return bad('Kies een afstand.');
+        if (!(seconds > 0) || seconds / (distance / 1000) < 140 || seconds / (distance / 1000) > 900) return bad('Deze tijd klopt niet helemaal. Schrijf hem als 18:45 of 1:23:30.');
+        const runDate = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : null;
+        const url = b.url ? String(b.url).trim().slice(0, 200) : null;
+        if (url && !stravaActivityId(url)) return bad('Plak een link naar een Strava-activiteit, zoals strava.com/activities/123456789.');
+        await upsert('personal_records', { device_id: device, distance, seconds, run_date: runDate, strava_url: url, updated_at: new Date().toISOString() }, ['device_id', 'distance']);
+        break;
+      }
+      case 'deletePr': {
+        await remove('personal_records', { device_id: device, distance: parseInt(b.distance, 10) || 0 });
+        break;
+      }
+      case 'prsVisible': {
+        const cur = (await find('profiles', { device_id: device }))[0];
+        if (!cur) return bad('Maak eerst een profiel aan.');
+        await update('profiles', { device_id: device }, { prefs: { ...(cur.prefs || {}), prsHidden: !b.on } });
         break;
       }
       // Wedstrijduitslag zelf invullen of aanpassen (gaat altijd voor op Strava)

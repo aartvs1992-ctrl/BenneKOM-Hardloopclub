@@ -7,6 +7,7 @@ import Checkin from './Checkin';
 import MemberBadges from './MemberBadges';
 import TaggedPhotos from './TaggedPhotos';
 import { MyRaces } from './RaceResults';
+import { PrList } from './Prs';
 import { thumb } from '@/lib/img';
 
 export function Loading() {
@@ -149,6 +150,7 @@ export function MemberSheet({ p, onClose }) {
           ? <dl className="qa">{answers.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
           : <p className="muted" style={{ textAlign: 'center' }}>{p.me ? 'Vul de vragen in bij je profiel, dan leren anderen je kennen.' : 'Nog geen antwoorden ingevuld.'}</p>}
         <MemberBadges p={p} />
+        <PrList me={p.me} h={p.bh} title={p.me ? 'Jouw PR\'s' : 'PR\'s van ' + (p.name || '').split(' ')[0]} />
         <MyRaces me={p.me} h={p.bh} title={p.me ? 'Jouw wedstrijden' : 'Wedstrijden van ' + (p.name || '').split(' ')[0]} />
         <TaggedPhotos me={p.me} h={p.bh} title={p.me ? 'Jij op de foto' : (p.name || '').split(' ')[0] + ' op de foto'} />
         {p.dm && <Link className="btn btn-gold" href={'/berichten/' + p.dm}>Stuur {(p.name || '').split(' ')[0]} een bericht</Link>}
