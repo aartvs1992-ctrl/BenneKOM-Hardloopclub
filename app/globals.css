@@ -862,3 +862,24 @@ main{will-change:auto}
   .seg button:active{transform:scale(.96)}
 }
 @media (prefers-reduced-motion: reduce){.view{animation:none}}
+
+/* Laadscherm-skelet met glans */
+.sk{display:flex;flex-direction:column;gap:16px}
+.sk-b{background:var(--soft);border-radius:10px;position:relative;overflow:hidden}
+.sk-b::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:sk-shine 1.3s ease-in-out infinite}
+.sk-hero{height:190px;border-radius:20px}
+.sk-line{height:14px}
+.sk-list{display:flex;flex-direction:column;gap:14px;background:var(--surface);border-radius:16px;padding:16px}
+.sk-row{display:flex;gap:14px;align-items:center}
+.sk-dot{width:44px;height:44px;border-radius:12px;flex:none}
+@keyframes sk-shine{to{transform:translateX(100%)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sk-b::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)}}
+:root[data-theme="dark"] .sk-b::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)}
+
+/* Omlaag trekken om te verversen: het kroontje */
+.ptr{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));z-index:8;width:38px;height:38px;border-radius:50%;background:var(--surface);box-shadow:0 4px 14px rgba(7,30,62,.18);display:grid;place-items:center;transform:translate(-50%,-50px);opacity:0;pointer-events:none}
+.ptr svg{width:20px;height:20px;fill:var(--muted);stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.ptr.ready svg{fill:var(--gold);stroke:var(--gold)}
+.ptr.spin svg{fill:var(--gold);stroke:var(--gold);animation:ptr-spin .8s linear infinite}
+@keyframes ptr-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.sk-b::after,.ptr.spin svg{animation:none}}

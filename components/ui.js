@@ -12,8 +12,25 @@ import { PrList } from './Prs';
 import { thumb } from '@/lib/img';
 import Icon from './Icon';
 
+// Laadscherm: een 'skelet' in de vorm van een pagina (fotoblok, titel, rijen), met een glans eroverheen
 export function Loading() {
-  return (<><div className="skeleton" /><div className="skeleton" style={{ minHeight: 200 }} /></>);
+  return (
+    <div className="sk" aria-busy="true" aria-label="Laden">
+      <div className="sk-b sk-hero" />
+      <div className="sk-b sk-line" style={{ width: '45%', height: 22 }} />
+      <div className="sk-list">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="sk-row">
+            <div className="sk-b sk-dot" />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="sk-b sk-line" style={{ width: ['70%', '55%', '80%', '60%'][i] }} />
+              <div className="sk-b sk-line" style={{ width: ['40%', '50%', '35%', '45%'][i], height: 10 }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function ErrorNote() {

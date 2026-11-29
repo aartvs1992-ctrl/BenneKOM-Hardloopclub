@@ -83,6 +83,11 @@ export default function AppProvider({ children }) {
   }, [local?.device, fromServer]);
 
   useEffect(() => { refresh(); }, [refresh]);
+  // Omlaag trekken om te verversen (components/Gestures.js) roept dit aan
+  useEffect(() => {
+    window.__bkRefresh = () => refresh();
+    return () => { delete window.__bkRefresh; };
+  }, [refresh]);
   // heeft dit toestel een profiel, dan is dat de naam overal in de app
   useEffect(() => {
     if (data?.me?.name && local && data.me.name !== local.name) updateLocal({ name: data.me.name });

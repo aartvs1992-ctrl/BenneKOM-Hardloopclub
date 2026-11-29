@@ -49,7 +49,13 @@ export default function Shell({ children }) {
       const h = document.querySelector('.view h1');
       const bar = document.querySelector('.top');
       if (!h || !bar) { setTitle(''); return; }
-      const gone = h.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom + 4;
+      const hb = h.getBoundingClientRect(), bb = bar.getBoundingClientRect().bottom;
+      // iOS-effect: de grote titel wordt kleiner en vager in de laatste 70px voordat hij onder de balk verdwijnt
+      const p = Math.min(1, Math.max(0, (bb + 70 - hb.bottom) / 70));
+      h.style.transformOrigin = 'left bottom';
+      h.style.transform = p ? `scale(${1 - p * 0.12})` : '';
+      h.style.opacity = p ? String(1 - p * 0.85) : '';
+      const gone = hb.bottom < bb + 4;
       setTitle(gone ? (h.textContent || '').trim().slice(0, 40) : '');
     };
     const on = () => {
