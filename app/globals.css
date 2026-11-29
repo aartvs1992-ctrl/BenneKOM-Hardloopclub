@@ -954,3 +954,10 @@ main{will-change:auto}
 .ev-hero + .section{margin-top:-4px}
 @media (min-width:600px){.ev-hero{margin-left:0;margin-right:0;border-radius:var(--r)}}
 @media (prefers-reduced-motion: reduce){.ev-hero-img{transform:none!important}}
+/* Achtergrond kiezen voor het deelkaartje */
+.bg-pick{display:flex;flex-direction:column;gap:6px}
+.bg-strip{display:grid;grid-auto-flow:column;grid-auto-columns:64px;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 2px 6px}
+.bg-strip button{padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:9/16;background:var(--soft);cursor:pointer;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s,transform .15s}
+.bg-strip button.on{box-shadow:0 0 0 3px var(--gold);transform:scale(.96)}
+.bg-strip img{width:100%;height:100%;object-fit:cover;display:block}
+.share-preview{width:min(52%,230px)}

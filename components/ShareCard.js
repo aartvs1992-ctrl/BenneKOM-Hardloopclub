@@ -3,6 +3,8 @@
 // in BenneKOM-stijl, die je met één tik deelt (Instagram, WhatsApp) of bewaart.
 import { useEffect, useRef, useState } from 'react';
 import { thumb } from '@/lib/img';
+import { usePhotos } from '@/lib/usePhotos';
+import { CLUB_PHOTOS } from '@/lib/club';
 import Icon from './Icon';
 
 const W = 1080, H = 1920;
@@ -66,7 +68,22 @@ async function draw(canvas, c) {
 export default function ShareCard({ card, onClose }) {
   const ref = useRef(null);
   const [url, setUrl] = useState('');
-  useEffect(() => { const c = ref.current; draw(c, card).then(() => setUrl(c.toDataURL('image/jpeg', 0.9))).catch(() => {}); }, [card]);
+  const [bg, setBg] = useState(card.photo || '/club/klaar-voor-de-start.jpg');
+  const { photos } = usePhotos();
+  // Achtergrond kiezen: eerst foto's waar jij op staat, dan van deze wedstrijd, dan de rest en de clubfoto's
+  const own = (photos || []).filter((p) => !p.video && p.url);
+  const pick = [
+    ...own.filter((p) => (p.tags || []).some((t) => t.me)),
+    ...own.filter((p) => card.album && p.album && p.album.toLowerCase() === card.album.toLowerCase()),
+    ...own,
+    ...CLUB_PHOTOS.map((p) => ({ url: p.src })),
+  ].map((p) => p.url).filter((u, i, a) => a.indexOf(u) === i);
+  const first = card.photo || '/club/klaar-voor-de-start.jpg';
+  const choices = [first, ...pick.filter((u) => u !== first)].slice(0, 60); // vaste volgorde, de gekozen foto blijft op zijn plek
+  useEffect(() => {
+    const c = ref.current; setUrl('');
+    draw(c, { ...card, photo: bg }).then(() => setUrl(c.toDataURL('image/jpeg', 0.9))).catch(() => {});
+  }, [card, bg]);
   const file = () => new Promise((res) => ref.current.toBlob((b) => res(new File([b], 'bennekom-' + card.slug + '.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.92));
   async function share() {
     const f = await file();
@@ -79,6 +96,17 @@ export default function ShareCard({ card, onClose }) {
         <h3>Deel je prestatie</h3>
         <canvas ref={ref} hidden />
         {url ? <img className="share-preview" src={url} alt="Je deelkaartje" /> : <div className="share-preview sk-b" />}
+        <div className="bg-pick">
+          <span className="small muted">Kies je achtergrond</span>
+          <div className="bg-strip">
+            {choices.map((u) => (
+              <button key={u} type="button" className={u === bg ? 'on' : ''} aria-pressed={u === bg} onClick={() => setBg(u)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={thumb(u, 256)} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        </div>
         <button className="btn btn-gold" disabled={!url} onClick={share}><Icon name="send" />Delen of bewaren</button>
         <p className="small muted" style={{ margin: 0 }}>Op je telefoon kies je daarna Instagram, WhatsApp of &quot;Bewaar afbeelding&quot;.</p>
         <button className="btn btn-line" onClick={onClose}>Sluiten</button>

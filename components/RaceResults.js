@@ -76,7 +76,7 @@ export function RaceResultsBlock({ e }) {
         const me = data.me || {};
         return <ShareCard onClose={() => setSharing(false)} card={{
           slug: e.id, label: isPr ? 'Persoonlijk record' : 'Mijn uitslag', title: e.title, time: timeLabel(mine.s),
-          sub: `${distLabel(mine.d)} · ${paceLabel(mine.s, mine.d)}`, date: dLabel(e.date), photo: e.details?.image,
+          sub: `${distLabel(mine.d)} · ${paceLabel(mine.s, mine.d)}`, date: dLabel(e.date), photo: e.details?.image, album: e.title,
           avatar: me.avatar, name: me.name || '', initials: (me.name || '?').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase(),
           text: `${e.title}: ${timeLabel(mine.s)} op de ${distLabel(mine.d)} 🏃 #BenneKOM`,
         }} />;
