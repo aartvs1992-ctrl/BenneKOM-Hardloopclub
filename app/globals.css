@@ -753,3 +753,17 @@ a.media-item:hover{border-color:var(--gold)}
 .cs-races summary{cursor:pointer;font-weight:600;color:var(--gold-ink,#8a6a12);list-style:none}
 .cs-races summary::-webkit-details-marker{display:none}
 .cs-races[open] summary{margin-bottom:8px}
+.video-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .2s}
+.ptags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ptags-lbl{font-size:12px;opacity:.75}
+.ptag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:rgba(255,255,255,.12);color:inherit;padding:3px 10px 3px 3px;font-size:13px;border:0}
+.ptag button{background:none;border:0;color:inherit;font-size:16px;line-height:1;padding:0 0 0 2px;cursor:pointer;opacity:.75}
+.ptag.add{padding:5px 12px;cursor:pointer;background:rgba(226,183,74,.22)}
+.ptag-sheet{z-index:60}
+.ptag-sheet .sheet{gap:12px}
+.ptag-list{display:flex;flex-direction:column;max-height:46vh;overflow-y:auto;margin:0 -4px}
+.ptag-row{display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px 4px;text-align:left;font:inherit;color:inherit;border-bottom:1px solid var(--line);cursor:pointer}
+.tagged-strip{display:grid;grid-auto-flow:column;grid-auto-columns:30%;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tagged-strip a{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft);display:block}
+.tagged-strip img{width:100%;height:100%;object-fit:cover;display:block}
+.tagged-strip .play-badge{position:absolute;left:6px;bottom:6px}

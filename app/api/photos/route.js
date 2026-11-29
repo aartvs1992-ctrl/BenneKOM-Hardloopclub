@@ -1,6 +1,8 @@
 // Fotowall: lijst ophalen (GET) en foto plaatsen / duimpje / verwijderen (POST)
 import { all, insert, upsert, remove, putFile, deleteFile, signedUpload } from '@/lib/db';
 import { listPhotos } from '@/lib/photos';
+import { profileMap } from '@/lib/profiles';
+import { handle } from '@/lib/messages';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,10 +92,30 @@ export async function POST(req) {
         else await remove('photo_likes', { photo_id: b.id, device_id: device });
         break;
       }
+      // Iemand op de foto koppelen: jezelf (self) of een clubgenoot (via zijn handle)
+      case 'tag':
+      case 'untag': {
+        const p = (await all('photos')).find((x) => x.id === b.id);
+        if (!p) return bad('Deze foto bestaat niet meer.');
+        const profiles = await profileMap();
+        if (!profiles[device]) return bad('Maak eerst een profiel aan.');
+        const who = b.self ? device : Object.keys(profiles).find((d) => handle(d) === b.h);
+        if (!who) return bad('Deze clubgenoot is niet gevonden.');
+        if (b.action === 'tag') {
+          await upsert('photo_tags', { photo_id: p.id, device_id: who, tagged_by: device }, ['photo_id', 'device_id']);
+        } else {
+          const t = (await all('photo_tags')).find((x) => x.photo_id === p.id && x.device_id === who);
+          if (!t) break;
+          if (who !== device && t.tagged_by !== device && p.device_id !== device) return bad('Alleen wie erop staat, wie hem koppelde of wie de foto plaatste kan dit weghalen.');
+          await remove('photo_tags', { photo_id: p.id, device_id: who });
+        }
+        break;
+      }
       case 'delete': {
         const p = (await all('photos')).find((x) => x.id === b.id);
         if (!p || p.device_id !== device) return bad('Deze foto is niet van jou.');
         await remove('photo_likes', { photo_id: p.id });
+        await remove('photo_tags', { photo_id: p.id }).catch(() => {});
         await remove('photos', { id: p.id });
         await deleteFile(p.path);
         if (p.video_path) await deleteFile(p.video_path).catch(() => {});

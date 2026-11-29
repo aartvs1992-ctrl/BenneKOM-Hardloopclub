@@ -6,6 +6,8 @@ import { usePhotos, shrink } from '@/lib/usePhotos';
 import { CLUB_PHOTOS, CLUB_VIDEOS, clubAlbum, todayISO } from '@/lib/club';
 import { MON } from '@/lib/content';
 import { thumb } from '@/lib/img';
+import VideoFrame from '@/components/VideoFrame';
+import PhotoTags from '@/components/PhotoTags';
 
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const dayLabel = (iso) => { const d = new Date(iso + 'T12:00:00Z'); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
@@ -36,7 +38,12 @@ function readVideo(file) {
       resolve({ image: c.toDataURL('image/jpeg', 0.8), width: c.width, height: c.height, duration: v.duration });
     };
     v.onerror = fail;
-    v.onloadedmetadata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); setTimeout(placeholder, 5000); };
+    // iPhones laden pas beeld na een (stil) afspeelmoment; daarna naar 0,5 sec en daar het plaatje maken
+    v.onloadedmetadata = async () => {
+      try { await v.play(); v.pause(); } catch {}
+      v.currentTime = Math.min(0.5, (v.duration || 1) / 2);
+      setTimeout(placeholder, 8000);
+    };
     v.onseeked = () => {
       if (done) return; done = true;
       const scale = Math.min(1, 1200 / Math.max(v.videoWidth, v.videoHeight));
@@ -125,6 +132,14 @@ export default function Fotos() {
       g.n++; m.set(p.group.key, g);
     }
     return [...m.values()].sort((a, b) => b.date.localeCompare(a.date));
+  }, [wall]);
+
+  // Via een profiel: /fotos?foto=<id> opent die foto meteen
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('foto');
+    if (!id || !wall.length) return;
+    const i = wall.findIndex((p) => p.id === id);
+    if (i >= 0) { setFilter('all'); setOpen(i); history.replaceState(null, '', '/fotos'); }
   }, [wall]);
 
   if (!local || !photos) return <Loading />;
@@ -246,6 +261,7 @@ export default function Fotos() {
             <button key={p.id} className="wall-item" onClick={() => setOpen(i)} aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={thumb(p.url, 640)} alt={p.caption || p.alt || ''} loading="lazy" style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined} />
+              {p.video && <VideoFrame src={p.video} />}
               {p.video && <span className="play-badge">▶ {secs(p.duration)}</span>}
               {p.likes > 0 && <span className="wall-likes">👍 {p.likes}</span>}
             </button>
@@ -267,6 +283,7 @@ export default function Fotos() {
           onNext={open < shown.length - 1 ? () => setOpen(open + 1) : null}
           onLike={(p) => call('like', { id: p.id, on: !p.liked })}
           onDelete={async (p) => { if (await call('delete', { id: p.id }, 'Foto verwijderd')) setOpen(null); }}
+          onTag={call}
         />
       )}
     </>
@@ -352,7 +369,7 @@ function VideoView({ p, onSwipe }) {
   );
 }
 
-function Lightbox({ p, pos, onClose, onPrev, onNext, onLike, onDelete }) {
+function Lightbox({ p, pos, onClose, onPrev, onNext, onLike, onDelete, onTag }) {
   const [sure, setSure] = useState(false);
   const [ui, setUi] = useState(true);
   useEffect(() => { setSure(false); }, [p.id]);
@@ -381,6 +398,7 @@ function Lightbox({ p, pos, onClose, onPrev, onNext, onLike, onDelete }) {
           {p.caption && <p className="lb-cap">{p.caption}</p>}
           <p className="lb-meta">{p.club ? p.album + (p.date ? ' · ' + fullDate(p.date) : '') : p.name + (p.album ? ' · ' + p.album : '')}{p.club ? '' : p.created_at ? ' · ' + when(p.created_at) : ''}</p>
           {!p.video && <p className="lb-hint">Dubbeltik of knijp om in te zoomen</p>}
+          {!p.club && onTag && <PhotoTags p={p} call={onTag} />}
         </div>
         {!p.club && (
           <div className="btn-row" style={{ flexWrap: 'nowrap' }}>

@@ -9,6 +9,7 @@ import InstallBanner from '@/components/InstallBanner';
 import { workoutFor } from '@/lib/workouts';
 import { PROMO, WRAPPED } from '@/lib/content';
 import { thumb } from '@/lib/img';
+import VideoFrame from '@/components/VideoFrame';
 
 export default function Home() {
   const { data, local } = useApp();
@@ -65,6 +66,7 @@ export default function Home() {
             <Link key={p.id} href="/fotos" aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={thumb(p.url, 384)} alt="" loading="lazy" />
+              {p.video && <VideoFrame src={p.video} />}
               <span className="by">{p.name}</span>
             </Link>
           ))}

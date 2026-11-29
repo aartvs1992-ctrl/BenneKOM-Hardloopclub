@@ -5,6 +5,7 @@ import { useApp } from './AppProvider';
 import { dparts, TYPE_LABEL } from '@/lib/content';
 import Checkin from './Checkin';
 import MemberBadges from './MemberBadges';
+import TaggedPhotos from './TaggedPhotos';
 import { thumb } from '@/lib/img';
 
 export function Loading() {
@@ -147,6 +148,7 @@ export function MemberSheet({ p, onClose }) {
           ? <dl className="qa">{answers.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
           : <p className="muted" style={{ textAlign: 'center' }}>{p.me ? 'Vul de vragen in bij je profiel, dan leren anderen je kennen.' : 'Nog geen antwoorden ingevuld.'}</p>}
         <MemberBadges p={p} />
+        <TaggedPhotos me={p.me} h={p.bh} title={p.me ? 'Jij op de foto' : (p.name || '').split(' ')[0] + ' op de foto'} />
         {p.dm && <Link className="btn btn-gold" href={'/berichten/' + p.dm}>Stuur {(p.name || '').split(' ')[0]} een bericht</Link>}
         <button className="btn btn-line" onClick={onClose}>Sluiten</button>
       </div>

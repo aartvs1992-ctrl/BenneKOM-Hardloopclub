@@ -4,6 +4,7 @@ import { useApp } from '@/components/AppProvider';
 import { Loading, Avatar, MemberSheet } from '@/components/ui';
 import AvatarCropper from '@/components/AvatarCropper';
 import BadgesPanel from '@/components/BadgesPanel';
+import TaggedPhotos from '@/components/TaggedPhotos';
 import { reloadBadges } from '@/lib/useBadges';
 
 export default function Profiel() {
@@ -122,6 +123,7 @@ export default function Profiel() {
       )}
 
       {prof && !cropFile && <BadgesPanel />}
+      {prof && !cropFile && <TaggedPhotos me title="Jij op de foto" />}
 
       {cropFile && (
         <section className="panel">
