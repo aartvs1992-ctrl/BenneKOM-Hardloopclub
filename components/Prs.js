@@ -88,6 +88,7 @@ export function MyPrs() {
         <div className="sheet-bg" onClick={() => setMode(null)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-label="PR's bewerken" onClick={(e) => e.stopPropagation()}>
             <h3>PR&apos;s bewerken</h3>
+            <p className="note" style={{ margin: 0 }}>Je beste tijden staan in de Strava-app onder <b>Jij → Profiel → Beste pogingen</b>. Klopt een tijd hier niet, neem hem daar dan over.</p>
             <div className="list pr-list">
               {PR_DISTANCES.map((d) => {
                 const r = mine[d.m];
