@@ -103,7 +103,7 @@ export default function Fotos() {
   const { photos, call } = usePhotos();
   const [draft, setDraft] = useState(null); // { image, width, height, caption, moment, other, date }
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(null);
+  const [openId, setOpenId] = useState(null); // welke foto groot open staat (op id, niet op plek in de lijst)
   const [filter, setFilter] = useState('all');
   const [progress, setProgress] = useState(null);
   const input = useRef(null);
@@ -134,18 +134,29 @@ export default function Fotos() {
     return [...m.values()].sort((a, b) => b.date.localeCompare(a.date));
   }, [wall]);
 
-  // Via een profiel: /fotos?foto=<id> opent die foto meteen
+  // Via een profiel: /fotos?foto=<id>&op=ik (of &op=<handle>) opent die foto,
+  // en je swipet daarna alleen door de foto's waar diegene op staat
   useEffect(() => {
-    const id = new URLSearchParams(location.search).get('foto');
-    if (!id || !wall.length) return;
-    const i = wall.findIndex((p) => p.id === id);
-    if (i >= 0) { setFilter('all'); setOpen(i); history.replaceState(null, '', '/fotos'); }
-  }, [wall]);
+    const q = new URLSearchParams(location.search);
+    const id = q.get('foto');
+    if (!id) return;
+    const op = (q.get('op') || '').slice(0, 32);
+    setFilter(op ? 'op:' + op : 'all');
+    setOpenId(id);
+    history.replaceState(null, '', '/fotos');
+  }, []);
 
   if (!local || !photos) return <Loading />;
 
-  const shown = filter === 'all' ? wall : filter === 'mine' ? wall.filter((p) => p.mine) : wall.filter((p) => p.group.key === filter);
+  const onPhoto = (p, op) => (p.tags || []).some((t) => (op === 'ik' ? t.me : t.h === op));
+  const shown = filter === 'all' ? wall
+    : filter === 'mine' ? wall.filter((p) => p.mine)
+    : filter.startsWith('op:') ? wall.filter((p) => onPhoto(p, filter.slice(3)))
+    : wall.filter((p) => p.group.key === filter);
   const hasMine = wall.some((p) => p.mine);
+  const hasMe = wall.some((p) => onPhoto(p, 'ik'));
+  const open = openId ? shown.findIndex((p) => p.id === openId) : -1;
+  const setOpen = (i) => setOpenId(i == null ? null : shown[i]?.id ?? null);
   const tuesdays = recentTuesdays();
 
   async function pick(e) {
@@ -249,6 +260,8 @@ export default function Fotos() {
         <div className="chips" role="tablist" aria-label="Filter foto's">
           <button className={'chip' + (filter === 'all' ? ' on' : '')} onClick={() => setFilter('all')}>Alles <span>{wall.length}</span></button>
           {hasMine && <button className={'chip' + (filter === 'mine' ? ' on' : '')} onClick={() => setFilter('mine')}>Mijn foto&apos;s</button>}
+          {hasMe && <button className={'chip' + (filter === 'op:ik' ? ' on' : '')} onClick={() => setFilter('op:ik')}>Ik op de foto</button>}
+          {filter.startsWith('op:') && filter !== 'op:ik' && <button className="chip on">Op de foto</button>}
           {groups.map((g) => (
             <button key={g.key} className={'chip' + (filter === g.key ? ' on' : '')} onClick={() => setFilter(g.key)}>{g.label} <span>{g.n}</span></button>
           ))}
@@ -274,7 +287,7 @@ export default function Fotos() {
         </div>
       )}
 
-      {open !== null && shown[open] && (
+      {open >= 0 && shown[open] && (
         <Lightbox
           p={shown[open]}
           pos={`${open + 1} / ${shown.length}`}

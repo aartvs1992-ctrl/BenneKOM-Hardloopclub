@@ -14,7 +14,7 @@ export default function TaggedPhotos({ me, h, title }) {
       <div className="section-head"><b>{title}</b><span className="small muted">{list.length}</span></div>
       <div className="tagged-strip">
         {list.slice(0, 20).map((p) => (
-          <Link key={p.id} href={'/fotos?foto=' + p.id} aria-label={p.caption || 'Foto van ' + p.name}>
+          <Link key={p.id} href={'/fotos?foto=' + p.id + '&op=' + (me ? 'ik' : h)} aria-label={p.caption || 'Foto van ' + p.name}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={thumb(p.url, 384)} alt="" loading="lazy" />
             {p.video && <VideoFrame src={p.video} />}
