@@ -823,3 +823,25 @@ button.pr-cell{border:0;font:inherit;color:inherit;cursor:pointer}
 :root[data-theme="dark"] .tabbar a[aria-current="page"]{background:rgba(255,255,255,.1)}
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.tabbar{background:var(--surface)}}
 @media (prefers-reduced-motion: reduce){.tabbar,.tabbar a,.tabbar a span{transition:none}}
+
+/* Glazen bovenbalk: doorzichtig navy, wordt compact bij scrollen en toont dan de paginatitel */
+.top{background:color-mix(in srgb,var(--navy) 94%,transparent);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.06);transition:box-shadow .25s ease}
+.top .wrap{position:relative;transition:padding .25s ease}
+.top .brand{transition:font-size .25s ease,opacity .2s ease}
+.top.small .wrap{padding-block:8px}
+.top.small{box-shadow:0 6px 20px rgba(3,10,22,.18)}
+.top.small .brand{font-size:20px}
+.top-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease}
+.top.titled .top-title{opacity:1;transform:translate(-50%,-50%)}
+.top.titled .brand{opacity:0;pointer-events:none}
+.top.titled .me-link > span:not(.avatar){display:none}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.top{background:var(--navy)}}
+
+/* Vensters (bottom sheets): greep bovenaan, schuiven omhoog in, naar beneden te vegen */
+.sheet{position:relative;animation:sheet-in .32s cubic-bezier(.2,.9,.3,1);will-change:transform;touch-action:pan-y}
+.sheet::before{content:'';flex:none;align-self:center;width:40px;height:5px;border-radius:3px;background:var(--line);margin:-10px 0 0}
+.sheet-bg{animation:bg-in .25s ease}
+@keyframes sheet-in{from{transform:translateY(100%)}to{transform:none}}
+@keyframes bg-in{from{background-color:rgba(3,10,22,0)}}
+main{will-change:auto}
+@media (prefers-reduced-motion: reduce){.sheet,.sheet-bg{animation:none}.top,.top .wrap,.top .brand,.top-title{transition:none}}
