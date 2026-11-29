@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useApp } from '@/components/AppProvider';
@@ -37,22 +37,13 @@ export default function EventPage() {
   return (
     <>
       <ErrorNote />
-      {isRun && !dt.image && (
-        <div className="event-hero">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumb('/club/groep-lacht.jpg', 828)} alt="" />
-        </div>
-      )}
-      {dt.image && (
-        <div className="event-hero">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumb(dt.image, 828)} alt="" />
-        </div>
-      )}
-      <div className="section">
+      {/* Grote foto van rand tot rand, met de titel erop; beweegt bij scrollen langzamer mee (parallax) */}
+      <EventHero img={dt.image || HERO_FALLBACK[e.type] || '/club/de-hele-groep.jpg'}>
         <span><span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span><span className="eyebrow">{rel(e.date)}</span></span>
-        {e.featured && !e.past && <span className="feat" style={{ marginTop: -6 }}><Icon name="star" /> {e.featured}</span>}
+        {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
         <h1>{e.title}</h1>
+      </EventHero>
+      <div className="section">
         <div className="readout">
           <div><span className="lbl">Datum</span><span className="big" style={{ fontSize: 16 }}>{p.w} {p.d} {p.m}</span></div>
           <div><span className="lbl">Tijd</span><span className="big" style={{ fontSize: 16 }}>{e.time || 'volgt'}</span></div>
@@ -414,4 +405,34 @@ function Deadline({ iso }) {
   const p = dparts(iso);
   if (n < 0) return <p className="small muted"><b>Inschrijving gesloten</b> sinds {p.d} {p.m}</p>;
   return <p className={n <= 7 ? 'deadline soon' : 'deadline'}><b>Inschrijven kan tot {p.w} {p.d} {p.m}</b>{n <= 7 && <> · {n === 0 ? 'vandaag de laatste dag' : rel(iso)}</>}</p>;
+}
+
+const HERO_FALLBACK = { samenloop: '/club/groep-lacht.jpg', wedstrijd: '/club/klaar-voor-de-start.jpg', training: '/club/groep-in-de-laan.jpg', challenge: '/club/challenge-start.jpg' };
+
+function EventHero({ img, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    const on = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const el = ref.current; if (!el) return;
+        const y = Math.max(0, window.scrollY);
+        el.style.transform = `translateY(${y * 0.4}px) scale(${1 + Math.min(y, 300) / 3000})`;
+      });
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div className="ev-hero">
+      <div className="ev-hero-img" ref={ref}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={thumb(img, 1200)} alt="" fetchPriority="high" />
+      </div>
+      <div className="ev-hero-txt">{children}</div>
+    </div>
+  );
 }

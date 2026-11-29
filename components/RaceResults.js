@@ -1,6 +1,9 @@
 'use client';
 // Wedstrijduitslagen: je eigen lijstje op je profiel, en per wedstrijd hoe alle BenneKOM'ers het deden.
 import { useState } from 'react';
+import ShareCard from './ShareCard';
+import Icon from './Icon';
+import { PR_BY_M } from '@/lib/prs';
 import Link from 'next/link';
 import { useApp } from './AppProvider';
 import { MON } from '@/lib/content';
@@ -47,6 +50,7 @@ export function RaceResultsBlock({ e }) {
   const mine = (data.raceResults?.[e.id] || []).find((r) => r.p.me);
   const opts = parseDistances(e.distances);
   const [edit, setEdit] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [dist, setDist] = useState(mine?.d || opts[0] || 10000);
   const [time, setTime] = useState(mine ? timeLabel(mine.s) : '');
   if (!data.mine?.[e.id] && !mine) return null;
@@ -65,6 +69,18 @@ export function RaceResultsBlock({ e }) {
           <span className="num race-time">{timeLabel(mine.s)}</span>
         </div>
       )}
+      {mine && !edit && <button className="btn btn-gold btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setSharing(true)}><Icon name="send" />Deel je prestatie</button>}
+      {sharing && mine && (() => {
+        const pr = (data.prs?.me || []).find((r) => r.d === mine.d);
+        const isPr = PR_BY_M[mine.d] && (!pr || mine.s <= pr.s);
+        const me = data.me || {};
+        return <ShareCard onClose={() => setSharing(false)} card={{
+          slug: e.id, label: isPr ? 'Persoonlijk record' : 'Mijn uitslag', title: e.title, time: timeLabel(mine.s),
+          sub: `${distLabel(mine.d)} · ${paceLabel(mine.s, mine.d)}`, date: dLabel(e.date), photo: e.details?.image,
+          avatar: me.avatar, name: me.name || '', initials: (me.name || '?').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase(),
+          text: `${e.title}: ${timeLabel(mine.s)} op de ${distLabel(mine.d)} 🏃 #BenneKOM`,
+        }} />;
+      })()}
       {!mine && !edit && <p className="small muted" style={{ margin: 0 }}>Nog geen tijd. Vul hem in, of koppel Strava: dan komt hij er vanzelf in. Je uitslagen staan op je profiel.</p>}
       {!edit ? (
         <button className="link" style={{ alignSelf: 'flex-start' }} onClick={() => setEdit(true)}>{mine ? 'Je tijd aanpassen' : '+ Vul je tijd in'}</button>

@@ -1,6 +1,7 @@
 'use client';
 // All-time PR's: zelf invullen op je profiel (eventueel vanuit een Strava-link), tonen op de ledenkaart.
 import { useState } from 'react';
+import ShareCard from './ShareCard';
 import { useApp } from './AppProvider';
 import { MON } from '@/lib/content';
 import { PR_DISTANCES, PR_BY_M } from '@/lib/prs';
@@ -36,6 +37,7 @@ export function MyPrs() {
   const { data, local, act, toast } = useApp();
   const [mode, setMode] = useState(null); // null | 'list' | { d, time, date, url }
   const [busy, setBusy] = useState(false);
+  const [sharing, setSharing] = useState(null);
   if (!data?.me) return null;
   const mine = Object.fromEntries((data.prs?.me || []).map((r) => [r.d, r]));
   const filled = PR_DISTANCES.filter((d) => mine[d.m]);
@@ -130,8 +132,19 @@ export function MyPrs() {
               <button className="btn btn-line" type="button" onClick={() => setMode('list')}>Terug</button>
               {mine[edit.d] && <button className="link small" type="button" onClick={async () => { if (await act('deletePr', { distance: edit.d }, 'PR verwijderd')) setMode('list'); }}>Verwijder</button>}
             </div>
+            {mine[edit.d] && <button className="btn btn-line btn-sm" type="button" style={{ alignSelf: 'flex-start' }} onClick={() => { setSharing(mine[edit.d]); setMode(null); }}><Icon name="send" />Deel dit PR</button>}
+            <div hidden>
+            </div>
           </form>
         </div>
+      )}
+      {sharing && (
+        <ShareCard onClose={() => setSharing(null)} card={{
+          slug: 'pr-' + sharing.d, label: 'Persoonlijk record', title: PR_BY_M[sharing.d].label, time: timeLabel(sharing.s),
+          sub: paceLabel(sharing.s, sharing.d), date: sharing.date ? dLabel(sharing.date) : '', photo: '/club/finish-felicitaties.jpg',
+          avatar: data.me.avatar, name: data.me.name || '', initials: (data.me.name || '?').split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase(),
+          text: `Mijn PR op de ${PR_BY_M[sharing.d].label}: ${timeLabel(sharing.s)} 🏆 #BenneKOM`,
+        }} />
       )}
     </section>
   );
