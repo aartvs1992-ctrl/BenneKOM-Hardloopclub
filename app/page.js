@@ -64,10 +64,10 @@ export default function Home() {
         <div className="section-head"><h2>Dit zijn wij</h2><Link className="link" href="/fotos">Alle foto&apos;s ›</Link></div>
         <div className="strip">
           <Link className="add" href="/fotos"><b>+</b>Deel je foto</Link>
-          {strip.map((p) => (
+          {strip.map((p, i) => (
             <Link key={p.id} href="/fotos" aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <FadeImg src={p.url} width={384} />
+              <FadeImg src={p.url} width={384} priority={i < 3} />
               {p.video && <VideoFrame src={p.video} />}
               <span className="by">{p.name}</span>
             </Link>

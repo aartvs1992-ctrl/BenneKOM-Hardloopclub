@@ -275,7 +275,7 @@ export default function Fotos() {
           {shown.map((p, i) => (
             <button key={p.id} className="wall-item" onClick={() => setOpen(i)} aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <FadeImg src={p.url} width={640} alt={p.caption || p.alt || ''} style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined} />
+              <FadeImg src={p.url} width={640} priority={i < 6} alt={p.caption || p.alt || ''} style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined} />
               {p.video && <VideoFrame src={p.video} />}
               {p.video && <span className="play-badge">▶ {secs(p.duration)}</span>}
               {p.likes > 0 && <span className="wall-likes"><Icon name="thumb" /> {p.likes}</span>}

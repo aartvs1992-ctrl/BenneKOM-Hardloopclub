@@ -907,11 +907,12 @@ main{will-change:auto}
 .seg.slid > button,.seg.slid > a{position:relative;z-index:1}
 .seg.slid > button[aria-pressed="true"]:not(.tab-marathon),.seg.slid > a[aria-current="page"],.seg.slid > button[aria-selected="true"]:not(.tab-marathon){background:transparent;box-shadow:none}
 
-/* Foto's die zacht inladen */
-.fimg{display:block;position:relative;background-size:cover;background-position:center;overflow:hidden}
-.fimg::before{content:'';position:absolute;inset:0;background:inherit;filter:blur(14px);transform:scale(1.15)}
-.fimg img{position:relative;display:block;width:100%;height:100%;opacity:0;transition:opacity .45s ease}
+/* Foto's: glanzend vlak tot de foto er is, dan een korte overgang (al geladen: meteen) */
+.fimg{display:block;position:relative;overflow:hidden;background:var(--soft)}
+.fimg:not(.done)::before{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:sk-shine 1.2s ease-in-out infinite}
+.fimg img{position:relative;display:block;width:100%;height:100%;opacity:0;transition:opacity .18s ease}
 .fimg img.in{opacity:1}
+.fimg img.now{transition:none}
 .strip a .fimg,.tagged-strip a .fimg{height:100%}
 .strip a .fimg img,.tagged-strip a .fimg img{object-fit:cover}
 @media (prefers-reduced-motion: reduce){.sticky-action{animation:none}.seg.slid::before{transition:none}.fimg img{transition:none}}
