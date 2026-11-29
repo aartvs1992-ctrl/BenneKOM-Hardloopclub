@@ -13,6 +13,7 @@ import { Workout } from '@/components/Workout';
 import { workoutFor } from '@/lib/workouts';
 import { thumb } from '@/lib/img';
 import { RaceResultsBlock } from '@/components/RaceResults';
+import StickyAction from '@/components/StickyAction';
 import { todayISO } from '@/lib/club';
 import Icon from '@/components/Icon';
 
@@ -166,6 +167,7 @@ export default function EventPage() {
           {isRun && e.own && <CancelRun e={e} />}
           {e.registration && <Register e={e} />}
           {e.carpool && <Carpool e={e} />}
+          <StickyAction e={e} />
         </>
       )}
     </>
@@ -235,6 +237,7 @@ function RaceAttend({ e }) {
     <div className="panel">
       <div className="count">{n > 0 ? <><span className="n num">{n}</span><span>{n === 1 ? 'BenneKOM\'er doet mee' : 'BenneKOM\'ers doen mee'}</span></> : <span>Wees de eerste BenneKOM&apos;er die meedoet</span>}</div>
       <button
+        data-primary={going ? undefined : ''}
         className={'btn ' + (going ? 'btn-done' : 'btn-gold')}
         onClick={() => {
           if (!going && !local.name) { location.href = '/profiel?terug=1'; return; }
@@ -335,7 +338,7 @@ function Register({ e }) {
       ) : full ? <p>Dit evenement zit vol.</p> : data.me ? (
         <>
           {mealFields}
-          <button className="btn btn-gold" disabled={needsMeal && !meal} onClick={() => submit()}>
+          <button className="btn btn-gold" data-primary="" disabled={needsMeal && !meal} onClick={() => submit()}>
             <Avatar name={data.me.name} src={data.me.avatar} size={26} /> Inschrijven als {data.me.first}
           </button>
           {needsMeal && !meal && <p className="note">Kies eerst je pasta.</p>}

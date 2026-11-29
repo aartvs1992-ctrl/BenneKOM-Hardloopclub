@@ -8,6 +8,7 @@ import Welcome from './Welcome';
 import { BadgeWatcher } from './BadgeUnlock';
 import PromoSheet from './PromoSheet';
 import Gestures from './Gestures';
+import SegSlider from './SegSlider';
 
 // Pagina's die ook zonder aanmelding open zijn
 const OPEN = ['/beheer'];
@@ -97,6 +98,7 @@ export default function Shell({ children }) {
       {me && <BadgeWatcher />}
       {me && <PromoSheet />}
       <Gestures />
+      <SegSlider />
       <nav className={'tabbar' + (compact ? ' compact' : '')} aria-label="Hoofdmenu">
         <div className="in">
           {TABS.map(([href, label, icon]) => (

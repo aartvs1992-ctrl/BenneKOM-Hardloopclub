@@ -19,6 +19,17 @@ const P = {
   flag: <g><path d="M5 21V4" /><path d="M5 4h12l-2.5 4L17 12H5" /></g>,
   sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
   warn: <g><path d="M12 4l9 16H3z" /><path d="M12 10v4.5M12 17.5v.1" /></g>,
+  medal: <g><circle cx="12" cy="14.5" r="5.5" /><path d="M8.5 9.8L6 3.5h4l2 4.5 2-4.5h4l-2.5 6.3" /></g>,
+  stopwatch: <g><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V9.5M10 3h4M18.5 7l1.5-1.5" /></g>,
+  gauge: <g><path d="M4 17a8 8 0 1 1 16 0" /><path d="M12 17l4-5" /></g>,
+  chat: <path d="M4.5 5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H9.5l-5 4z" />,
+  news: <g><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5" /></g>,
+  book: <g><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5" /></g>,
+  shirt: <path d="M8.5 3.5L4 6l1.8 4.3 2.2-1v11.2h8V9.3l2.2 1L20 6l-4.5-2.5a3.5 3.5 0 0 1-7 0z" />,
+  singlet: <path d="M8.5 3.5v2.5a3.5 3.5 0 0 0 7 0V3.5h2.5v5l-1.5 2v10h-9v-10L6 8.5v-5z" />,
+  external: <g><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></g>,
+  heart: <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z" />,
+  plus: <path d="M12 5v14M5 12h14" />,
 };
 const FILLED = new Set(['star']);
 

@@ -3,29 +3,30 @@ import Link from 'next/link';
 import { useApp } from '@/components/AppProvider';
 import { Loading, PhotoHeader, Avatar } from '@/components/ui';
 import { CLUB } from '@/lib/club';
+import Icon from '@/components/Icon';
 
 // Het menu, in groepjes zodat leden sneller vinden wat ze zoeken
 const GROUPS = [
   ['Mijn BenneKOM', [
-    ['/badges', 'Mijn badges', 'Verdien badges met trainingen, Challenges en events'],
-    ['/challenge', 'Challenges', 'Jouw 5 km-tijden en je CS-test met tempo\'s'],
-    ['/tools', 'Training & tempo', "Jouw tempo's, uitleg, voorspeller en splits"],
-    ['/berichten', 'Berichten', 'Stuur clubgenoten een bericht'],
-    ['/meldingen', 'Meldingen', 'Pushmeldingen instellen'],
+    ['/badges', 'Mijn badges', 'Verdien badges met trainingen, Challenges en events', 'medal', '#C98C14'],
+    ['/challenge', 'Challenges', 'Jouw 5 km-tijden en je CS-test met tempo\'s', 'stopwatch', '#2E8B57'],
+    ['/tools', 'Training & tempo', "Jouw tempo's, uitleg, voorspeller en splits", 'gauge', '#2F6FD6'],
+    ['/berichten', 'Berichten', 'Stuur clubgenoten een bericht', 'chat', '#1E9BD7'],
+    ['/meldingen', 'Meldingen', 'Pushmeldingen instellen', 'bell', '#E0533D'],
   ]],
   ['Club', [
-    ['/leden', 'Clubgenoten', 'Bekijk profielen, antwoorden en badges van andere lopers'],
-    ['/nieuws', 'Nieuws & media', 'Van de club en BenneKOM in de media'],
-    ['/partners', 'Partners', 'Korting bij Runners World Ede, Fitsynergy en Thrive'],
-    ['/verhaal', 'Het ontstaan van BenneKOM', 'Hoe Bennekom een loopclub kreeg'],
+    ['/leden', 'Clubgenoten', 'Bekijk profielen, antwoorden en badges van andere lopers', 'users', '#7B5BD6'],
+    ['/nieuws', 'Nieuws & media', 'Van de club en BenneKOM in de media', 'news', '#5A6B85'],
+    ['/partners', 'Partners', 'Korting bij Runners World Ede, Fitsynergy en Thrive', 'tag', '#D9822B'],
+    ['/verhaal', 'Het ontstaan van BenneKOM', 'Hoe Bennekom een loopclub kreeg', 'book', '#071E3E'],
   ]],
   ['Clubkleding', [
-    ['/shirt', 'Clubshirt', 'Besteld · levering rond de derde week van januari'],
-    ['/singlet', 'Race singlet', 'Beperkte oplage: claim de jouwe'],
+    ['/shirt', 'Clubshirt', 'Besteld · levering rond de derde week van januari', 'shirt', '#1F4FA0'],
+    ['/singlet', 'Race singlet', 'Beperkte oplage: claim de jouwe', 'singlet', '#C98C14'],
   ]],
   ['Volg ons', [
-    [CLUB.strava, 'Strava-club', ''],
-    [CLUB.instagram, 'Instagram', 'Foto\'s en impressies'],
+    [CLUB.strava, 'Strava-club', '', 'route', '#FC4C02'],
+    [CLUB.instagram, 'Instagram', 'Foto\'s en impressies', 'camera', '#D6336C'],
   ]],
 ];
 
@@ -50,12 +51,16 @@ export default function Meer() {
         <section className="section" key={kop}>
           <h2>{kop}</h2>
           <div className="list">
-            {items.map(([h, t, sub]) => {
+            {items.map(([h, t, sub, icon, color]) => {
               const ext = h.startsWith('http');
-              const inner = <><span><span className="t">{t}</span>{sub && <><br /><span className="s">{sub}</span></>}</span><span className="chev">{ext ? '↗' : '›'}</span></>;
+              const inner = <>
+                <span className="mi" style={{ background: color }}><Icon name={icon} /></span>
+                <span style={{ minWidth: 0 }}><span className="t">{t}</span>{sub && <><br /><span className="s">{sub}</span></>}</span>
+                <span className="chev">{ext ? <Icon name="external" size="0.9em" /> : '›'}</span>
+              </>;
               return ext
-                ? <a key={h} className="row" style={{ gridTemplateColumns: '1fr auto' }} href={h} target="_blank" rel="noopener noreferrer">{inner}</a>
-                : <Link key={h} className="row" style={{ gridTemplateColumns: '1fr auto' }} href={h}>{inner}</Link>;
+                ? <a key={h} className="row mrow" href={h} target="_blank" rel="noopener noreferrer">{inner}</a>
+                : <Link key={h} className="row mrow" href={h}>{inner}</Link>;
             })}
           </div>
         </section>

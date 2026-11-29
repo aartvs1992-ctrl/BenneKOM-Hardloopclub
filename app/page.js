@@ -10,6 +10,7 @@ import { workoutFor } from '@/lib/workouts';
 import { PROMO, WRAPPED } from '@/lib/content';
 import { thumb } from '@/lib/img';
 import VideoFrame from '@/components/VideoFrame';
+import FadeImg from '@/components/FadeImg';
 import Icon from '@/components/Icon';
 
 export default function Home() {
@@ -66,7 +67,7 @@ export default function Home() {
           {strip.map((p) => (
             <Link key={p.id} href="/fotos" aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={thumb(p.url, 384)} alt="" loading="lazy" />
+              <FadeImg src={p.url} width={384} />
               {p.video && <VideoFrame src={p.video} />}
               <span className="by">{p.name}</span>
             </Link>

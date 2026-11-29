@@ -852,7 +852,7 @@ main{will-change:auto}
 
 
 /* Vloeiende overgang: elke nieuwe pagina schuift zacht in beeld */
-.view{animation:view-in .28s cubic-bezier(.2,.8,.3,1) both}
+.view{animation:view-in .28s cubic-bezier(.2,.8,.3,1) backwards}
 @keyframes view-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* Tik-feedback: kaarten, rijen en knoppen veren licht in (alleen op touchscreens) */
@@ -883,3 +883,35 @@ main{will-change:auto}
 .ptr.spin svg{fill:var(--gold);stroke:var(--gold);animation:ptr-spin .8s linear infinite}
 @keyframes ptr-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.sk-b::after,.ptr.spin svg{animation:none}}
+
+/* Vaste actiebalk op evenementpagina's (boven de tabbalk) */
+.sticky-action{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:8;width:min(calc(100% - 24px),520px);
+  display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;
+  background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(255,255,255,.5);box-shadow:0 10px 30px rgba(7,30,62,.18);animation:sa-in .3s cubic-bezier(.2,.9,.3,1.1)}
+.sticky-action .sa-t{flex:1;min-width:0;line-height:1.25;overflow:hidden}
+.sticky-action .sa-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.sticky-action .btn{flex:none;white-space:nowrap}
+@keyframes sa-in{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sticky-action{border-color:rgba(255,255,255,.12)}}
+
+/* Meer: iOS-lijst met gekleurde icoontjes */
+.row.mrow{grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.mi{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none}
+.mi .icon{width:19px;height:19px;stroke-width:2}
+
+/* Schuivende tabbladknoppen */
+.seg{position:relative}
+.seg::before{content:'';position:absolute;left:0;top:0;width:var(--sw,0);height:var(--sh,0);transform:translate(var(--sx,0),var(--sy,0));background:var(--surface);border-radius:9px;box-shadow:0 1px 3px rgba(7,30,62,.15);opacity:0;pointer-events:none}
+.seg.slid::before{opacity:1;transition:transform .32s cubic-bezier(.2,.9,.3,1.05),width .32s cubic-bezier(.2,.9,.3,1.05),height .32s ease}
+.seg.slid > button,.seg.slid > a{position:relative;z-index:1}
+.seg.slid > button[aria-pressed="true"]:not(.tab-marathon),.seg.slid > a[aria-current="page"],.seg.slid > button[aria-selected="true"]:not(.tab-marathon){background:transparent;box-shadow:none}
+
+/* Foto's die zacht inladen */
+.fimg{display:block;position:relative;background-size:cover;background-position:center;overflow:hidden}
+.fimg::before{content:'';position:absolute;inset:0;background:inherit;filter:blur(14px);transform:scale(1.15)}
+.fimg img{position:relative;display:block;width:100%;height:100%;opacity:0;transition:opacity .45s ease}
+.fimg img.in{opacity:1}
+.strip a .fimg,.tagged-strip a .fimg{height:100%}
+.strip a .fimg img,.tagged-strip a .fimg img{object-fit:cover}
+@media (prefers-reduced-motion: reduce){.sticky-action{animation:none}.seg.slid::before{transition:none}.fimg img{transition:none}}

@@ -85,6 +85,7 @@ export function AttendButton({ e, going, act, local, long }) {
   const label = going ? <><Icon name="check" />{long ? 'Je bent erbij · tik om af te melden' : 'Je bent erbij'}</> : 'Ik ben erbij';
   return (
     <button
+      data-primary={going ? undefined : ''}
       className={'btn ' + (going ? 'btn-done' : 'btn-gold')}
       onClick={() => {
         if (!going && !local.name) { location.href = '/profiel?terug=1'; return; }
