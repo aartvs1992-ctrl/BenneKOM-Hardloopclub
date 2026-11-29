@@ -12,6 +12,8 @@ import PayBox from '@/components/PayBox';
 import { Workout } from '@/components/Workout';
 import { workoutFor } from '@/lib/workouts';
 import { thumb } from '@/lib/img';
+import { RaceResultsBlock } from '@/components/RaceResults';
+import { todayISO } from '@/lib/club';
 
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
@@ -155,6 +157,7 @@ export default function EventPage() {
           <Link className="link" href="/challenge/cs">Wat is rustig voor jou? Bekijk je tempo&apos;s ›</Link>
         </div>
       )}
+      {e.type === 'wedstrijd' && e.date <= todayISO() && <RaceResultsBlock e={e} />}
       {e.past ? <WasThere e={e} /> : (
         <>
           {(isTraining || isRun) && <Attend e={e} />}

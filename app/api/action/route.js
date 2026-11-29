@@ -107,6 +107,22 @@ export async function POST(req) {
         await insert('cooper_results', { device_id: device, name, test_date: day, meters });
         break;
       }
+      // Wedstrijduitslag zelf invullen of aanpassen (gaat altijd voor op Strava)
+      case 'setRace': {
+        if (!name) return bad('Vul eerst je naam in bij Meer.');
+        const ev = (await all('events')).find((e) => e.id === b.eventId && e.type === 'wedstrijd');
+        if (!ev) return bad('Deze wedstrijd bestaat niet (meer).');
+        if (ev.date > new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' })) return bad('Een tijd invullen kan vanaf de wedstrijddag.');
+        const distance = parseInt(b.distance, 10), seconds = parseInt(b.seconds, 10);
+        if (!(distance >= 1000 && distance <= 100000)) return bad('Kies een afstand.');
+        if (!(seconds > 0) || seconds / (distance / 1000) < 140 || seconds / (distance / 1000) > 900) return bad('Deze tijd klopt niet helemaal. Schrijf hem als 47:12 of 1:45:30.');
+        await upsert('race_results', { device_id: device, event_id: ev.id, distance, seconds, activity_id: null, source: 'manual' }, ['device_id', 'event_id']);
+        break;
+      }
+      case 'deleteRace': {
+        await remove('race_results', { device_id: device, event_id: String(b.eventId || '').slice(0, 120) });
+        break;
+      }
       case 'addCs': {
         if (!name) return bad('Vul eerst je naam in bij Meer.');
         const d3 = parseInt(b.d3, 10), d12 = parseInt(b.d12, 10);
