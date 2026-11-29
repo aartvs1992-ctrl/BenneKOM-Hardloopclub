@@ -1,16 +1,26 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/components/AppProvider';
 import { Loading, Avatar, MemberSheet } from '@/components/ui';
 import AvatarCropper from '@/components/AvatarCropper';
 import BadgesPanel from '@/components/BadgesPanel';
 import TaggedPhotos from '@/components/TaggedPhotos';
+import { usePhotos } from '@/lib/usePhotos';
 import { MyRaces } from '@/components/RaceResults';
 import { MyPrs } from '@/components/Prs';
 import { reloadBadges } from '@/lib/useBadges';
 
 export default function Profiel() {
   const { local, updateLocal, refresh, toast } = useApp();
+  // Tabbladen op je profiel; de laatste keuze onthouden we op dit toestel
+  const [tab, setTabRaw] = useState('run');
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get('tab');
+    let t = q; try { t = t || localStorage.getItem('bk-profiel-tab'); } catch {}
+    if (['run', 'badges', 'fotos', 'over'].includes(t)) setTabRaw(t);
+  }, []);
+  const setTab = (t) => { setTabRaw(t); try { localStorage.setItem('bk-profiel-tab', t); } catch {} };
   const [prof, setProf] = useState(undefined); // undefined = laden, null = nog geen profiel
   const EMPTY = { first_name: '', last_name: '', email: '', song: '', member_since: '', fun_fact: '', work: '', best_run: '' };
   const [f, setF] = useState(EMPTY);
@@ -94,7 +104,15 @@ export default function Profiel() {
 
   return (
     <>
-      <h1>{prof ? 'Mijn profiel' : 'Meld je aan'}</h1>
+      {prof ? (
+        <div className="prof-head">
+          <Avatar name={prof.name} src={prof.avatar} size={64} />
+          <div style={{ minWidth: 0 }}>
+            <h1>{prof.first_name}</h1>
+            <button className="link small" onClick={() => setPreview(true)}>Bekijk hoe anderen je kaart zien ›</button>
+          </div>
+        </div>
+      ) : <h1>Meld je aan</h1>}
       {!prof && (
         <>
           <p className="lead">Alleen je naam en e-mail. Dan krijg je:</p>
@@ -120,14 +138,29 @@ export default function Profiel() {
           <b>Maak je profiel af en verdien de badge Gezicht van de Club</b>
           <span className="small">Een profielfoto en de vijf vragen hieronder. Dan herkennen clubgenoten je bij de training.</span>
           <span className="progress" aria-hidden="true"><span style={{ width: (filled / 6) * 100 + "%" }} /></span>
-          <span className="small muted">{filled} van 6 ingevuld · nog {6 - filled} te gaan</span>
+          <span className="small muted">{filled} van 6 ingevuld · nog {6 - filled} te gaan{tab !== 'over' && <> · <button className="link small" onClick={() => setTab('over')}>Vul aan ›</button></>}</span>
         </div>
       )}
 
-      {prof && !cropFile && <BadgesPanel />}
-      {prof && !cropFile && <MyPrs />}
-      {prof && !cropFile && <MyRaces me title="Mijn wedstrijden" />}
-      {prof && !cropFile && <TaggedPhotos me title="Jij op de foto" />}
+      {prof && !cropFile && (
+        <>
+          <div className="seg prof-tabs" role="tablist" aria-label="Profiel">
+            {[['run', 'Hardlopen'], ['badges', 'Badges'], ['fotos', "Foto's"], ['over', 'Over mij']].map(([k, l]) => (
+              <button key={k} role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>
+            ))}
+          </div>
+          {tab === 'run' && <>
+            <MyPrs />
+            <MyRaces me title="Mijn wedstrijden" />
+            <NoRaces />
+          </>}
+          {tab === 'badges' && <BadgesPanel />}
+          {tab === 'fotos' && <>
+            <TaggedPhotos me title="Jij op de foto" />
+            <NoPhotos />
+          </>}
+        </>
+      )}
 
       {cropFile && (
         <section className="panel">
@@ -135,7 +168,7 @@ export default function Profiel() {
         </section>
       )}
 
-      {prof && <form className="panel profile-form" onSubmit={save} hidden={!!cropFile}>
+      {prof && (tab === 'over' || cropFile) && <form className="panel profile-form" onSubmit={save} hidden={!!cropFile}>
         <div className="avatar-pick">
           <button type="button" className="avatar-btn" onClick={() => input.current.click()} aria-label="Kies een profielfoto">
             <Avatar name={fullName} src={shown} size={112} />
@@ -170,7 +203,7 @@ export default function Profiel() {
         <button type="button" className="link" style={{ alignSelf: 'flex-start' }} onClick={() => setPreview(true)}>Bekijk hoe anderen je kaart zien ›</button>
       </form>}
 
-      {prof ? (
+      {prof ? (tab === 'over' && !cropFile && (
         <section className="panel">
           <h3>Op een ander toestel</h3>
           <p className="small">Op je computer of een andere telefoon log je in met je e-mailadres: je krijgt een code per mail. Lukt dat niet, gebruik dan deze code. Deel hem met niemand.</p>
@@ -186,7 +219,7 @@ export default function Profiel() {
               : <button className="btn btn-line btn-sm" onClick={() => setSure(true)}>Profiel verwijderen</button>}
           </div>
         </section>
-      ) : (
+      )) : (
         <section className="panel">
           {!restoreOpen ? (
             <button className="link" style={{ alignSelf: 'flex-start' }} onClick={() => setRestoreOpen(true)}>Heb je al een profiel op een ander toestel?</button>
@@ -202,5 +235,23 @@ export default function Profiel() {
       )}
       {preview && card && <MemberSheet p={card} onClose={() => setPreview(false)} />}
     </>
+  );
+}
+
+function NoRaces() {
+  const { data } = useApp();
+  const any = Object.values(data?.raceResults || {}).some((rows) => rows.some((r) => r.p.me));
+  if (any) return null;
+  return <p className="small muted" style={{ margin: 0 }}>Je wedstrijden verschijnen hier vanzelf: meld je in de Agenda aan voor een wedstrijd, en je tijd komt via Strava binnen of je vult hem zelf in.</p>;
+}
+
+function NoPhotos() {
+  const { photos } = usePhotos();
+  if ((photos || []).some((p) => (p.tags || []).some((t) => t.me))) return null;
+  return (
+    <div className="panel prof-empty">
+      <p className="muted" style={{ margin: 0 }}>Nog geen foto&apos;s waar je op staat.</p>
+      <Link className="link" href="/fotos">Naar de foto&apos;s: tik op een foto en kies &quot;Ik sta erop&quot; ›</Link>
+    </div>
   );
 }

@@ -20,9 +20,9 @@ export function PrList({ me, h, title }) {
       <div className="pr-grid">
         {list.map((r) => (
           <div key={r.d} className="pr-cell">
-            <span className="lbl">{PR_BY_M[r.d]?.label}</span>
+            <span className="lbl">{PR_BY_M[r.d]?.short}</span>
             <span className="num big">{timeLabel(r.s)}</span>
-            <span className="small muted">{r.date ? new Date(r.date + 'T12:00:00').getFullYear() : ''}{r.url && <> · <a href={r.url} target="_blank" rel="noopener noreferrer">Strava ↗</a></>}</span>
+            <span className="small muted">{r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer">{r.date ? new Date(r.date + 'T12:00:00').getFullYear() : 'Strava'} ↗</a> : r.date ? new Date(r.date + 'T12:00:00').getFullYear() : ''}</span>
           </div>
         ))}
       </div>
@@ -30,27 +30,30 @@ export function PrList({ me, h, title }) {
   );
 }
 
-// Op je eigen profiel: alle afstanden, invullen/aanpassen, zichtbaarheid
+// Op je eigen profiel: compact overzicht van je ingevulde PR's; alle afstanden en zichtbaarheid onder 'PR's bewerken'
 export function MyPrs() {
   const { data, local, act, toast } = useApp();
-  const [edit, setEdit] = useState(null); // { d, time, date, url }
+  const [mode, setMode] = useState(null); // null | 'list' | { d, time, date, url }
   const [busy, setBusy] = useState(false);
   if (!data?.me) return null;
   const mine = Object.fromEntries((data.prs?.me || []).map((r) => [r.d, r]));
+  const filled = PR_DISTANCES.filter((d) => mine[d.m]);
   const hidden = Boolean(data.me.prefs?.prsHidden);
   // Sneller gelopen op een wedstrijd dan je PR? Dan stellen we hem voor.
   const evs = Object.fromEntries([...(data.past || []), ...(data.events || [])].map((e) => [e.id, e]));
   const hints = Object.entries(data.raceResults || {}).flatMap(([id, rows]) => rows.filter((r) => r.p.me && PR_BY_M[r.d] && (!mine[r.d] || r.s < mine[r.d].s)).map((r) => ({ ...r, e: evs[id] })))
     .filter((r) => r.e);
+  const edit = typeof mode === 'object' && mode ? mode : null;
+  const setEdit = (v) => setMode(v);
+  const open = (d, preset = {}) => setMode({ d, time: mine[d] ? timeLabel(mine[d].s) : '', date: mine[d]?.date || '', url: mine[d]?.url || '', ...preset });
 
-  const open = (d, preset = {}) => setEdit({ d, time: mine[d] ? timeLabel(mine[d].s) : '', date: mine[d]?.date || '', url: mine[d]?.url || '', ...preset });
   async function fromStrava() {
     setBusy(true);
     try {
       const r = await fetch('/api/strava/me', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'prFromActivity', device: local.device, url: edit.url, distance: edit.d }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || 'Dat lukte niet.');
-      setEdit((x) => ({ ...x, time: timeLabel(j.seconds), date: j.date || x.date }));
+      setEdit({ ...edit, time: timeLabel(j.seconds), date: j.date || edit.date });
       toast(`Gevonden: ${timeLabel(j.seconds)}${j.name ? ' in "' + j.name + '"' : ''}`);
     } catch (e) { toast(e.message); } finally { setBusy(false); }
   }
@@ -58,40 +61,58 @@ export function MyPrs() {
     ev.preventDefault();
     const s = parseTime(edit.time);
     if (!s) return;
-    if (await act('setPr', { distance: edit.d, seconds: s, date: edit.date, url: edit.url.trim() }, `PR op de ${PR_BY_M[edit.d].label} opgeslagen 🏆`)) setEdit(null);
+    if (await act('setPr', { distance: edit.d, seconds: s, date: edit.date, url: edit.url.trim() }, `PR op de ${PR_BY_M[edit.d].label} opgeslagen 🏆`)) setMode('list');
   }
 
   return (
     <section className="section prs">
-      <div className="section-head"><h2>Mijn PR&apos;s</h2></div>
-      <div className="panel">
-        {hints.map((r) => (
-          <button key={r.e.id} className="pr-hint" onClick={() => open(r.d, { time: timeLabel(r.s), date: r.e.date, url: r.activity ? '' : (mine[r.d]?.url || '') })}>
-            🏆 <b>Nieuw PR?</b> {timeLabel(r.s)} op de {r.e.title} ({PR_BY_M[r.d].label}). Tik om hem op te slaan.
-          </button>
-        ))}
-        <div className="list pr-list">
-          {PR_DISTANCES.map((d) => {
-            const r = mine[d.m];
-            return (
-              <button key={d.m} className="row" style={{ gridTemplateColumns: '1fr auto' }} onClick={() => open(d.m)}>
-                <span style={{ minWidth: 0, textAlign: 'left' }}>
-                  <span className="t">{d.label}</span><br />
-                  <span className="s">{r ? `${paceLabel(r.s, d.m)}${r.date ? ' · ' + dLabel(r.date) : ''}${r.src === 'strava' ? ' · uit Strava, tik om je officiële tijd in te vullen' : r.url ? ' · Strava' : ''}` : 'Nog niet ingevuld'}</span>
-                </span>
-                <span className={'num ' + (r ? 'race-time' : 'muted')}>{r ? timeLabel(r.s) : '+'}</span>
-              </button>
-            );
-          })}
+      <div className="section-head"><h3>Mijn PR&apos;s</h3><button className="link" onClick={() => setMode('list')}>{filled.length ? 'PR\'s bewerken' : '+ PR\'s invullen'}</button></div>
+      {hints.map((r) => (
+        <button key={r.e.id} className="pr-hint" onClick={() => open(r.d, { time: timeLabel(r.s), date: r.e.date })}>
+          🏆 <b>Nieuw PR?</b> {timeLabel(r.s)} op de {r.e.title} ({PR_BY_M[r.d].label}). Tik om hem op te slaan.
+        </button>
+      ))}
+      {filled.length ? (
+        <div className="pr-grid">
+          {filled.map((d) => (
+            <button key={d.m} className="pr-cell" onClick={() => open(d.m)}>
+              <span className="lbl">{d.short}</span>
+              <span className="num big">{timeLabel(mine[d.m].s)}</span>
+            </button>
+          ))}
         </div>
-        <label className="pr-toggle">
-          <span><b>Zichtbaar voor clubgenoten</b><br /><span className="small muted">Op je ledenkaart. Uitzetten kan altijd.</span></span>
-          <input type="checkbox" role="switch" checked={!hidden} onChange={(e) => act('prsVisible', { on: e.target.checked }, e.target.checked ? 'Je PR\'s zijn zichtbaar' : 'Je PR\'s zijn verborgen')} />
-        </label>
-      </div>
+      ) : <p className="small muted" style={{ margin: 0 }}>Vul je beste tijden in, van 1 km tot de marathon.</p>}
+      {filled.length > 0 && <p className="small muted" style={{ margin: 0 }}>{hidden ? '🔒 Alleen voor jou zichtbaar' : 'Zichtbaar voor clubgenoten'}{filled.some((d) => mine[d.m].src === 'strava') ? ' · tijden uit Strava kun je aanpassen naar je officiële tijd' : ''}</p>}
+
+      {mode === 'list' && (
+        <div className="sheet-bg" onClick={() => setMode(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="PR's bewerken" onClick={(e) => e.stopPropagation()}>
+            <h3>PR&apos;s bewerken</h3>
+            <div className="list pr-list">
+              {PR_DISTANCES.map((d) => {
+                const r = mine[d.m];
+                return (
+                  <button key={d.m} className="row" style={{ gridTemplateColumns: '1fr auto' }} onClick={() => open(d.m)}>
+                    <span style={{ minWidth: 0, textAlign: 'left' }}>
+                      <span className="t">{d.label}</span><br />
+                      <span className="s">{r ? `${paceLabel(r.s, d.m)}${r.date ? ' · ' + dLabel(r.date) : ''}${r.src === 'strava' ? ' · uit Strava, tik om je officiële tijd in te vullen' : r.url ? ' · Strava' : ''}` : 'Nog niet ingevuld'}</span>
+                    </span>
+                    <span className={'num ' + (r ? 'race-time' : 'muted')}>{r ? timeLabel(r.s) : '+'}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <label className="pr-toggle">
+              <span><b>Zichtbaar voor clubgenoten</b><br /><span className="small muted">Op je ledenkaart. Uitzetten kan altijd.</span></span>
+              <input type="checkbox" role="switch" checked={!hidden} onChange={(e) => act('prsVisible', { on: e.target.checked }, e.target.checked ? 'Je PR\'s zijn zichtbaar' : 'Je PR\'s zijn verborgen')} />
+            </label>
+            <button className="btn btn-line" onClick={() => setMode(null)}>Klaar</button>
+          </div>
+        </div>
+      )}
 
       {edit && (
-        <div className="sheet-bg" onClick={() => setEdit(null)}>
+        <div className="sheet-bg" onClick={() => setMode('list')}>
           <form className="sheet" role="dialog" aria-modal="true" aria-label={'PR ' + PR_BY_M[edit.d].label} onClick={(e) => e.stopPropagation()} onSubmit={save}>
             <h3>PR op de {PR_BY_M[edit.d].label}</h3>
             <div className="grid2">
@@ -104,8 +125,8 @@ export function MyPrs() {
             {parseTime(edit.time) && <p className="small muted" style={{ margin: 0 }}>Dat is {paceLabel(parseTime(edit.time), edit.d)}.</p>}
             <div className="btn-row">
               <button className="btn btn-gold" type="submit" disabled={!parseTime(edit.time)}>Opslaan</button>
-              <button className="btn btn-line" type="button" onClick={() => setEdit(null)}>Annuleren</button>
-              {mine[edit.d] && <button className="link small" type="button" onClick={async () => { if (await act('deletePr', { distance: edit.d }, 'PR verwijderd')) setEdit(null); }}>Verwijder</button>}
+              <button className="btn btn-line" type="button" onClick={() => setMode('list')}>Terug</button>
+              {mine[edit.d] && <button className="link small" type="button" onClick={async () => { if (await act('deletePr', { distance: edit.d }, 'PR verwijderd')) setMode('list'); }}>Verwijder</button>}
             </div>
           </form>
         </div>

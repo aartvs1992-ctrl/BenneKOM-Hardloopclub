@@ -6,6 +6,7 @@ import { dparts, TYPE_LABEL } from '@/lib/content';
 import Checkin from './Checkin';
 import MemberBadges from './MemberBadges';
 import TaggedPhotos from './TaggedPhotos';
+import { usePhotos } from '@/lib/usePhotos';
 import { MyRaces } from './RaceResults';
 import { PrList } from './Prs';
 import { thumb } from '@/lib/img';
@@ -133,27 +134,46 @@ export const QUESTIONS = [
 
 // Ledenkaart: grote foto en antwoorden op de vragen
 export function MemberSheet({ p, onClose }) {
+  const { data } = useApp();
+  const { photos } = usePhotos();
+  const [tab, setTab] = useState('over');
   useEffect(() => {
     const k = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
   const answers = QUESTIONS.map(([k, q]) => [q, k === 'since' ? sinceLabel(p.since) : p[k]]).filter(([, a]) => a);
+  const first = (p.name || '').split(' ')[0];
+  // Tabbladen alleen tonen als er iets in staat
+  const hasRun = (p.me ? (data?.prs?.me || []).length && !data?.me?.prefs?.prsHidden : (data?.prs?.[p.bh] || []).length)
+    || Object.values(data?.raceResults || {}).some((rows) => rows.some((r) => (p.me ? r.p.me : p.bh && r.p.bh === p.bh)));
+  const hasPhotos = (photos || []).some((x) => (x.tags || []).some((t) => (p.me ? t.me : p.bh && t.h === p.bh)));
+  const tabs = [['over', 'Over'], hasRun && ['run', 'Hardlopen'], hasPhotos && ['fotos', "Foto's"]].filter(Boolean);
+  const cur = tabs.some(([k]) => k === tab) ? tab : 'over';
   return (
     <div className="sheet-bg" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={p.name} onClick={(e) => e.stopPropagation()}>
         <div className="who">
-          <Avatar name={p.name} src={p.avatar} size={220} />
+          <Avatar name={p.name} src={p.avatar} size={tabs.length > 1 ? 120 : 220} />
           <h2>{p.name}</h2>
         </div>
-        {answers.length
-          ? <dl className="qa">{answers.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
-          : <p className="muted" style={{ textAlign: 'center' }}>{p.me ? 'Vul de vragen in bij je profiel, dan leren anderen je kennen.' : 'Nog geen antwoorden ingevuld.'}</p>}
-        <MemberBadges p={p} />
-        <PrList me={p.me} h={p.bh} title={p.me ? 'Jouw PR\'s' : 'PR\'s van ' + (p.name || '').split(' ')[0]} />
-        <MyRaces me={p.me} h={p.bh} title={p.me ? 'Jouw wedstrijden' : 'Wedstrijden van ' + (p.name || '').split(' ')[0]} />
-        <TaggedPhotos me={p.me} h={p.bh} title={p.me ? 'Jij op de foto' : (p.name || '').split(' ')[0] + ' op de foto'} />
-        {p.dm && <Link className="btn btn-gold" href={'/berichten/' + p.dm}>Stuur {(p.name || '').split(' ')[0]} een bericht</Link>}
+        {tabs.length > 1 && (
+          <div className="seg sheet-tabs" role="tablist">
+            {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={cur === k} aria-pressed={cur === k} onClick={() => setTab(k)}>{l}</button>)}
+          </div>
+        )}
+        {cur === 'over' && <>
+          {answers.length
+            ? <dl className="qa">{answers.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+            : <p className="muted" style={{ textAlign: 'center' }}>{p.me ? 'Vul de vragen in bij je profiel, dan leren anderen je kennen.' : 'Nog geen antwoorden ingevuld.'}</p>}
+          <MemberBadges p={p} />
+        </>}
+        {cur === 'run' && <>
+          <PrList me={p.me} h={p.bh} title={p.me ? 'Jouw PR\'s' : 'PR\'s van ' + first} />
+          <MyRaces me={p.me} h={p.bh} title={p.me ? 'Jouw wedstrijden' : 'Wedstrijden van ' + first} />
+        </>}
+        {cur === 'fotos' && <TaggedPhotos me={p.me} h={p.bh} title={p.me ? 'Jij op de foto' : first + ' op de foto'} />}
+        {p.dm && <Link className="btn btn-gold" href={'/berichten/' + p.dm}>Stuur {first} een bericht</Link>}
         <button className="btn btn-line" onClick={onClose}>Sluiten</button>
       </div>
     </div>
