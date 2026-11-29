@@ -19,10 +19,11 @@ export async function POST(req) {
   const b = await req.json().catch(() => ({}));
   const device = deviceOf(b.device);
   if (!device) return Response.json({ error: 'Apparaat onbekend.' }, { status: 400 });
-  let note = null;
+  let note = null, racesAdded = 0;
   if (b.action === 'sync') {
     try {
       const r = await scanStrava(device, { force: Boolean(b.force) });
+      racesAdded = r.racesAdded || 0;
       if (r.more) note = `${r.checked} loopjes doorzocht. Er zijn er nog meer: kom straks nog eens kijken.`;
       else if (b.force && r.checked != null) note = `${r.checked} activiteiten doorzocht, ${r.found} nieuwe trainingen of events gevonden.`;
       else if (b.force && r.skipped) note = r.skipped === 'geen koppeling' ? 'Strava is niet gekoppeld op dit account.' : null;
@@ -40,5 +41,5 @@ export async function POST(req) {
   } else {
     return Response.json({ error: 'Onbekende actie.' }, { status: 400 });
   }
-  return Response.json({ ...(await badgeState(device)), note });
+  return Response.json({ ...(await badgeState(device)), note, racesAdded });
 }
