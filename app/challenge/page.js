@@ -7,6 +7,7 @@ import { dparts, rel, fmt, parseT, MON } from '@/lib/content';
 import { CHALLENGE_EASY, CHALLENGE_PHOTOS } from '@/lib/challenge';
 import { Gallery } from '@/components/Gallery';
 import ChallengeTabs from '@/components/ChallengeTabs';
+import Icon from '@/components/Icon';
 
 const STATUS = {
   ok: 'Strava gekoppeld! Je tijden op het segment worden opgehaald.',
@@ -112,7 +113,7 @@ export default function Challenge() {
       {next && (
         <Link className="panel" href={'/event/' + next.id} style={{ textDecoration: 'none', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <span><span className="eyebrow">Volgende editie · {rel(next.date)}</span><br /><b style={{ fontSize: 18 }}>{dparts(next.date).w} {dparts(next.date).d} {dparts(next.date).m} · {next.time || '10:00'}</b></span>
-          <span className="btn btn-gold btn-sm">{data.mine[next.id] ? '✓ Ingeschreven' : 'Inschrijven'}</span>
+          <span className="btn btn-gold btn-sm">{data.mine[next.id] ? <><Icon name="check" />Ingeschreven</> : 'Inschrijven'}</span>
         </Link>
       )}
 
@@ -136,7 +137,7 @@ export default function Challenge() {
             <div><span className="lbl">T.o.v. vorige</span>
               <span className={'big ' + (last.delta == null ? '' : last.delta < 0 ? 'faster' : last.delta > 0 ? 'slower' : '')}>{last.delta == null ? '–' : signed(last.delta)}</span>
               <span className="lbl">{last.delta == null ? 'eerste poging' : last.delta < 0 ? 'sneller' : last.delta > 0 ? 'trager' : 'gelijk'}</span></div>
-            <div><span className="lbl">Tot je PR</span><span className="big">{last.seconds === best ? '★' : signed(last.seconds - best)}</span><span className="lbl">{last.seconds === best ? 'dit is je PR!' : 'nog te winnen'}</span></div>
+            <div><span className="lbl">Tot je PR</span><span className="big">{last.seconds === best ? <Icon name="star" /> : signed(last.seconds - best)}</span><span className="lbl">{last.seconds === best ? 'dit is je PR!' : 'nog te winnen'}</span></div>
           </div>
           {recent.length > 1 && <>
             <div className="section-head"><b>Laatste {recent.length} pogingen</b><span className="small muted legend"><i className="lg-pr" /> PR</span></div>

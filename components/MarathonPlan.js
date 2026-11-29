@@ -8,6 +8,7 @@ import {
   MARATHON, KEY_SESSIONS,
   mpPace, sessionStats, sessionSteps, easyFactor, jogFactor, GOAL_MIN, GOAL_MAX,
 } from '@/lib/marathon';
+import Icon from './Icon';
 
 const KEY = 'bk-marathon-goal';
 const T0 = new Date('2027-01-10T12:00:00'), T1 = new Date('2027-04-14T12:00:00');
@@ -137,7 +138,7 @@ export default function MarathonPlan() {
             <ul className="mr-steps">{sessionSteps(v.blocks).map(([a, b]) => <li key={a}><span>{a}</span><span>{b}</span></li>)}</ul>
             {ev && (
               <Link className={'btn ' + (going ? 'btn-done' : 'btn-gold')} href={'/event/' + s.id}>
-                {going ? '✓ Je bent erbij' : 'Ik ben erbij'}{n > 0 ? ` · ${n} ${n === 1 ? 'loper' : 'lopers'}` : ''}
+                {going ? <><Icon name="check" />Je bent erbij</> : 'Ik ben erbij'}{n > 0 ? ` · ${n} ${n === 1 ? 'loper' : 'lopers'}` : ''}
               </Link>
             )}
           </section>

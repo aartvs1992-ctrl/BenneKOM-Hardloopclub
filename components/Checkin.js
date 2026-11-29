@@ -5,6 +5,7 @@ import { useApp } from './AppProvider';
 import { useBadges } from '@/lib/useBadges';
 import { BADGE_EVENTS } from '@/lib/badges';
 import { todayISO } from '@/lib/club';
+import Icon from './Icon';
 
 const toMin = (hm) => { const [h, m] = String(hm || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 
@@ -17,7 +18,7 @@ export default function Checkin({ e, going }) {
   if (e.time && toMin(now) < toMin(e.time) - 30) return null;
   const key = e.type === 'training' ? 'training-' + e.date : e.type === 'samenloop' ? (e.own ? 'samenorg:' : 'samen:') + e.id : 'event:' + BADGE_EVENTS.find((b) => b.eventIds.includes(e.id))?.key;
   const done = Boolean(state?.sources?.[key]);
-  if (done) return <button className="btn btn-done" disabled>✓ Ingecheckt · telt mee voor je badges</button>;
+  if (done) return <button className="btn btn-done" disabled><Icon name="check" />Ingecheckt · telt mee voor je badges</button>;
   return (
     <button className="btn btn-gold" disabled={busy} onClick={async () => {
       try { await checkin(e.id); toast('Ingecheckt! Deze telt mee voor je badges.'); }

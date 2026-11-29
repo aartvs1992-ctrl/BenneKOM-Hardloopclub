@@ -87,7 +87,7 @@ export default function Shell({ children }) {
           </Link>
         </div>
       </header>
-      <main className="wrap"><div className="view">{children}</div></main>
+      <main className="wrap"><div className="view" key={path}>{children}</div></main>
       {me && <BadgeWatcher />}
       {me && <PromoSheet />}
       <Gestures />

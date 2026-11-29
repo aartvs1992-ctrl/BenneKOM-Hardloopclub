@@ -7,6 +7,7 @@ import Badge from '@/components/Badge';
 import { UnlockSheet } from '@/components/BadgeUnlock';
 import { useBadges } from '@/lib/useBadges';
 import { CATEGORIES, TIERS, nextBadge } from '@/lib/badges';
+import Icon from '@/components/Icon';
 
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const fullDate = (iso) => { const d = new Date(iso.slice(0, 10) + 'T12:00:00Z'); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
@@ -70,7 +71,7 @@ export default function Badges() {
         <ol className="tues">
           {state.tuesdays.map((t) => (
             <li key={t.date} className={t.went ? 'on' : ''} title={`${dayLabel(t.date)} · ${t.kind}${t.went ? '' : ' · niet geteld'}`}>
-              <span className="dot">{t.went ? (state.sources['training-' + t.date] === 'checkin' ? '✓' : '') : ''}</span>
+              <span className="dot">{t.went ? (state.sources['training-' + t.date] === 'checkin' ? <Icon name="check" /> : '') : ''}</span>
               <span className="d">{+t.date.slice(8)}<br />{MONTHS[+t.date.slice(5, 7) - 1]}</span>
             </li>
           ))}

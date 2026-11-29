@@ -3,6 +3,7 @@
 // De rest van de app (agenda, foto's, partners) gaat pas open na het aanmelden.
 import { useState } from 'react';
 import { useApp } from './AppProvider';
+import Icon from './Icon';
 
 const ok = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 
@@ -74,7 +75,7 @@ export default function Welcome() {
           autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
         <div className="welcome-shade" aria-hidden="true" />
         <div className="welcome-top">
-          <span className="brand">Benne<b><span className="crown" aria-hidden="true">♛</span>KOM</b></span>
+          <span className="brand">Benne<b><span className="crown" aria-hidden="true"><Icon name="crown" fill /></span>KOM</b></span>
           <span className="welcome-sub">hardloopclub</span>
         </div>
         <div className="welcome-claim">
@@ -85,10 +86,10 @@ export default function Welcome() {
 
       <section className="welcome-body">
         <ul className="welcome-perks">
-          <li><span aria-hidden="true">🔔</span><span><b>Een seintje vooraf</b><br />welke training we doen en wie er komt</span></li>
-          <li><span aria-hidden="true">🏷️</span><span><b>Kortingscodes</b><br />bij onze partners</span></li>
-          <li><span aria-hidden="true">🏃</span><span><b>Samen naar wedstrijden</b><br />zien wie meedoet, met carpool</span></li>
-          <li><span aria-hidden="true">👑</span><span><b>Toegang tot de BenneKOM-community</b><br />clubfoto&apos;s, de lopers achter de club en alle clubevenementen</span></li>
+          <li><span aria-hidden="true"><Icon name="bell" /></span><span><b>Een seintje vooraf</b><br />welke training we doen en wie er komt</span></li>
+          <li><span aria-hidden="true"><Icon name="tag" /></span><span><b>Kortingscodes</b><br />bij onze partners</span></li>
+          <li><span aria-hidden="true"><Icon name="route" /></span><span><b>Samen naar wedstrijden</b><br />zien wie meedoet, met carpool</span></li>
+          <li><span aria-hidden="true"><Icon name="crown" /></span><span><b>Toegang tot de BenneKOM-community</b><br />clubfoto&apos;s, de lopers achter de club en alle clubevenementen</span></li>
         </ul>
 
         {token ? (

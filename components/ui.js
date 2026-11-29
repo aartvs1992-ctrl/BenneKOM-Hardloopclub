@@ -10,6 +10,7 @@ import { usePhotos } from '@/lib/usePhotos';
 import { MyRaces } from './RaceResults';
 import { PrList } from './Prs';
 import { thumb } from '@/lib/img';
+import Icon from './Icon';
 
 export function Loading() {
   return (<><div className="skeleton" /><div className="skeleton" style={{ minHeight: 200 }} /></>);
@@ -36,11 +37,11 @@ export function EventRow({ e, noTag }) {
     <Link className={'row' + (e.featured && !e.past ? ' featured' : '')} href={'/event/' + e.id}>
       <span className="date"><span className="d">{p.d}</span><span className="m">{p.w} {p.m}</span></span>
       <span style={{ minWidth: 0 }}>
-        {e.featured && !e.past && <span className="feat">★ {e.featured}</span>}
+        {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
         <span className="t">{!noTag && <span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span>}{e.title}</span><br />
         <span className="s">
           {e.type === 'wedstrijd'
-            ? <>📍 {e.place}{e.km != null ? ` (${e.km} km)` : ''}{e.distances ? <><br />🏃 {e.distances}</> : ''}</>
+            ? <><Icon name="pin" /> {e.place}{e.km != null ? ` (${e.km} km)` : ''}{e.distances ? <><br /><Icon name="route" /> {e.distances}</> : ''}</>
             : e.type === 'samenloop'
             ? <>{e.time} · {(e.place || '').split(',')[0]}<br /><span className="run-tags"><span>{e.distances}</span><span>{e.details?.pace}</span></span> door {e.organizer?.name?.split(' ')[0]}</>
             : <>{e.time ? e.time + ' · ' : ''}{(e.place || '').split(',')[0]}{!e.time && e.type === 'special' && !e.past ? (e.place === 'Bennekom' ? ' · tijd en startplek volgen' : ' · tijd volgt') : ''}</>}
@@ -64,7 +65,7 @@ export function Switch({ id, checked, onChange, label }) {
 }
 
 export function AttendButton({ e, going, act, local, long }) {
-  const label = going ? (long ? '✓ Je bent erbij · tik om af te melden' : '✓ Je bent erbij') : 'Ik ben erbij';
+  const label = going ? <><Icon name="check" />{long ? 'Je bent erbij · tik om af te melden' : 'Je bent erbij'}</> : 'Ik ben erbij';
   return (
     <button
       className={'btn ' + (going ? 'btn-done' : 'btn-gold')}

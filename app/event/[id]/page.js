@@ -14,6 +14,7 @@ import { workoutFor } from '@/lib/workouts';
 import { thumb } from '@/lib/img';
 import { RaceResultsBlock } from '@/components/RaceResults';
 import { todayISO } from '@/lib/club';
+import Icon from '@/components/Icon';
 
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
@@ -49,7 +50,7 @@ export default function EventPage() {
       )}
       <div className="section">
         <span><span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span><span className="eyebrow">{rel(e.date)}</span></span>
-        {e.featured && !e.past && <span className="feat" style={{ marginTop: -6 }}>★ {e.featured}</span>}
+        {e.featured && !e.past && <span className="feat" style={{ marginTop: -6 }}><Icon name="star" /> {e.featured}</span>}
         <h1>{e.title}</h1>
         <div className="readout">
           <div><span className="lbl">Datum</span><span className="big" style={{ fontSize: 16 }}>{p.w} {p.d} {p.m}</span></div>
@@ -58,14 +59,14 @@ export default function EventPage() {
         </div>
         {!e.past && (
           <a className="btn btn-line btn-sm cal-btn" style={{ alignSelf: 'flex-start' }} href={'/api/agenda/' + encodeURIComponent(e.id)}>
-            📅 Zet in mijn agenda
+            <Icon name="calendar" />Zet in mijn agenda
           </a>
         )}
         {isRun ? <p><b>Afstand en tempo:</b> {e.distances} · {dt.pace}</p> : e.distances && <p><b>Afstanden:</b> {e.distances}</p>}
         {isRun && e.organizer && <div className="organizer"><Avatar name={e.organizer.name} src={e.organizer.avatar} size={32} /><span className="small">Georganiseerd door <b>{e.organizer.name}</b></span></div>}
         {isRun && dt.route && <a className="btn btn-line btn-sm" style={{ alignSelf: 'flex-start' }} href={dt.route} target="_blank" rel="noopener noreferrer">Bekijk de route ↗</a>}
         {dt.deadline && !e.past && <Deadline iso={dt.deadline} />}
-        {e.type === 'wedstrijd' && e.km != null && <p className="small muted">{e.km < 1 ? 'In Bennekom 🏠' : `${e.km} km van Bennekom (hemelsbreed)`}</p>}
+        {e.type === 'wedstrijd' && e.km != null && <p className="small muted">{e.km < 1 ? <><Icon name="home" /> In Bennekom</> : `${e.km} km van Bennekom (hemelsbreed)`}</p>}
         {e.type === 'wedstrijd' && e.about && (
           <div className="race-about">
             <h3>Over deze wedstrijd</h3>
@@ -204,7 +205,7 @@ function WasThere({ e }) {
   return (
     <div className="panel">
       <div className="count"><span className="n num">{n}</span><span>{e.type === 'wedstrijd' ? (n === 1 ? 'BenneKOM\'er deed mee' : 'BenneKOM\'ers deden mee') : n === 1 ? 'loper was erbij' : 'lopers waren erbij'}</span></div>
-      {was && <p className="small"><b style={{ color: 'var(--ok)' }}>✓ Jij was erbij</b></p>}
+      {was && <p className="small"><b style={{ color: 'var(--ok)' }}><Icon name="check" /> Jij was erbij</b></p>}
       <People list={data.names[e.id]} />
       <p className="note">Op basis van de aanmeldingen in de app.</p>
       <Link className="link" href={'/agenda#' + (e.type === 'challenge' ? 'special' : e.type) + '-terug'}>Meer terugkijken ›</Link>
@@ -239,7 +240,7 @@ function RaceAttend({ e }) {
           if (!going && !local.name) { location.href = '/profiel?terug=1'; return; }
           act('participate', { eventId: e.id, on: !going }, going ? 'Je staat niet meer op de lijst' : 'Gaaf! Clubgenoten zien dat je meedoet.');
         }}
-      >{going ? '✓ Ik doe mee · tik om af te melden' : 'Ik doe mee'}</button>
+      >{going ? <><Icon name="check" />Ik doe mee · tik om af te melden</> : 'Ik doe mee'}</button>
       <People list={data.names[e.id]} />
       <p className="note">Vink aan als je meedoet. Inschrijven doe je zelf bij de organisatie. Zo zie je wie er nog meer gaat en kun je samen rijden via de carpool.</p>
     </div>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { use, useEffect, useRef, useState } from 'react';
 import { Avatar, Loading, MemberSheet } from '@/components/ui';
 import { useMessages, when } from '../useMessages';
+import Icon from '@/components/Icon';
 
 export default function Gesprek({ params }) {
   const { id } = use(params);
@@ -51,7 +52,7 @@ export default function Gesprek({ params }) {
           <textarea className="input" rows={1} maxLength={1000} placeholder="Bericht" value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) send(e); }} />
-          <button className="btn btn-gold" disabled={busy || !text.trim()} aria-label="Versturen">➤</button>
+          <button className="btn btn-gold" disabled={busy || !text.trim()} aria-label="Versturen"><Icon name="send" size="1.2em" /></button>
         </form>
       )}
       {sheet && <MemberSheet p={{ ...o, dm: null }} onClose={() => setSheet(false)} />}

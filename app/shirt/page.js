@@ -6,6 +6,7 @@ import { Loading, ErrorNote, useReady, People } from '@/components/ui';
 import { SHIRTS, SIZES, euro, PAY, SHIRT_ROUND } from '@/lib/content';
 import PayBox from '@/components/PayBox';
 import { thumb } from '@/lib/img';
+import Icon from '@/components/Icon';
 
 export default function Shirt() {
   const { data } = useApp();
@@ -108,7 +109,7 @@ function ShirtRow({ s }) {
     return (
       <div className={'panel shirt-row' + (mine ? ' on' : '')}>
         <div className="shirt-check" style={{ cursor: 'default' }}>
-          <span>{mine ? '✓' : ''}</span>
+          <span>{mine ? <Icon name="check" /> : ''}</span>
           <span style={{ minWidth: 0 }}><b>{s.name}</b><br /><span className="small muted">{s.note}</span></span>
           <span style={{ textAlign: 'right' }}><span className="num" style={{ fontWeight: 700 }}>{euro(s.price)}</span></span>
         </div>
@@ -159,7 +160,7 @@ function ShirtRow({ s }) {
             {needName && <div className="field"><label htmlFor={'n-' + s.id}>Jouw naam</label><input className="input" id={'n-' + s.id} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>}
           </div>
           <button className="btn btn-gold" disabled={!size || (needName && !name.trim())} onClick={save}>
-            {mine ? (mine.size === size && mine.qty === qty ? '✓ Aangevinkt' : 'Wijziging opslaan') : 'Ik wil deze'}
+            {mine ? (mine.size === size && mine.qty === qty ? <><Icon name="check" />Aangevinkt</> : 'Wijziging opslaan') : 'Ik wil deze'}
           </button>
           {mine && <span className="small muted">Je staat op de lijst: maat {mine.size}, {mine.qty}×.</span>}
           {mine && PAY.shirts && (

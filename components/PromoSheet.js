@@ -8,6 +8,7 @@ import { useApp } from './AppProvider';
 import { Avatar } from './ui';
 import { POPUP } from '@/lib/content';
 import { todayISO } from '@/lib/club';
+import Icon from './Icon';
 
 const KEY = 'bk-popup-seen';
 const WEEK = 7 * 24 * 60 * 60 * 1000;
@@ -66,8 +67,8 @@ export default function PromoSheet() {
         )}
         <div className="unlock-actions">
           {going
-            ? <span className="btn btn-done">✓ Je bent erbij</span>
-            : <button className="btn btn-gold" onClick={async () => { if (!local?.name) { location.href = '/profiel?terug=1'; return; } await act('participate', { eventId: ev.id, on: true }, 'Top, je staat op de lijst! 🥶'); close(); }}>Ik ben erbij</button>}
+            ? <span className="btn btn-done"><Icon name="check" />Je bent erbij</span>
+            : <button className="btn btn-gold" onClick={async () => { if (!local?.name) { location.href = '/profiel?terug=1'; return; } await act('participate', { eventId: ev.id, on: true }, 'Top, je staat op de lijst!'); close(); }}>Ik ben erbij</button>}
           <Link className="btn btn-line" href={'/event/' + ev.id} onClick={close}>Bekijk het hele programma</Link>
         </div>
       </div>

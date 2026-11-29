@@ -8,6 +8,7 @@ import { MON } from '@/lib/content';
 import { thumb } from '@/lib/img';
 import VideoFrame from '@/components/VideoFrame';
 import PhotoTags from '@/components/PhotoTags';
+import Icon from '@/components/Icon';
 
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const dayLabel = (iso) => { const d = new Date(iso + 'T12:00:00Z'); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
@@ -217,7 +218,7 @@ export default function Fotos() {
       <input ref={input} type="file" accept="image/*,video/*" hidden onChange={pick} id="photo-input" />
       {!draft && preset && (
         <div className="panel fotos-album-hint">
-          <b>{preset.album}: deel je beelden 📸</b>
+          <b><Icon name="camera" /> {preset.album}: deel je beelden</b>
           <span className="small muted">Stond je langs de kant of liep je mee? Plaats je gaafste foto&apos;s en filmpjes, en vertel in een paar woorden hoe het was. Ze komen samen in het album {preset.album}.</span>
         </div>
       )}
@@ -276,7 +277,7 @@ export default function Fotos() {
               <img src={thumb(p.url, 640)} alt={p.caption || p.alt || ''} loading="lazy" style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined} />
               {p.video && <VideoFrame src={p.video} />}
               {p.video && <span className="play-badge">▶ {secs(p.duration)}</span>}
-              {p.likes > 0 && <span className="wall-likes">👍 {p.likes}</span>}
+              {p.likes > 0 && <span className="wall-likes"><Icon name="thumb" /> {p.likes}</span>}
             </button>
           ))}
         </div>
@@ -415,7 +416,7 @@ function Lightbox({ p, pos, onClose, onPrev, onNext, onLike, onDelete, onTag }) 
         </div>
         {!p.club && (
           <div className="btn-row" style={{ flexWrap: 'nowrap' }}>
-            <button className={'btn btn-sm ' + (p.liked ? 'btn-gold' : 'btn-ghost')} onClick={() => onLike(p)} aria-pressed={p.liked}>👍 {p.likes || ''}</button>
+            <button className={'btn btn-sm ' + (p.liked ? 'btn-gold' : 'btn-ghost')} onClick={() => onLike(p)} aria-pressed={p.liked} aria-label="Duimpje"><Icon name="thumb" />{p.likes || ''}</button>
             {p.mine && (sure
               ? <button className="btn btn-sm btn-danger" onClick={() => onDelete(p)}>Zeker verwijderen?</button>
               : <button className="btn btn-sm btn-ghost" onClick={() => setSure(true)}>Verwijderen</button>)}

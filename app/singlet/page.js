@@ -6,6 +6,7 @@ import { Loading, ErrorNote, useReady, People } from '@/components/ui';
 import { SINGLET, euro } from '@/lib/content';
 import PayBox from '@/components/PayBox';
 import { thumb } from '@/lib/img';
+import Icon from '@/components/Icon';
 
 const STATUS = { geclaimd: 'Geclaimd · komt rond 10 december binnen', opgehaald: 'Overhandigd · veel plezier ermee!', betaald: 'Betaald · veel plezier ermee!' };
 
@@ -78,7 +79,7 @@ export default function Singlet() {
         <p className="note">Claimen is nog niet ingesteld. Kom binnenkort terug.</p>
       ) : mine ? (
         <div className="panel shirt-row on">
-          <b>✓ Jouw singlet: maat {mine.size}</b>
+          <b><Icon name="check" /> Jouw singlet: maat {mine.size}</b>
           <span className="small muted">{STATUS[mine.status] || mine.status}</span>
           <PayBox amount={SINGLET.price} desc={`Race singlet ${mine.size} ${data.me?.name || ''}`} paid={mine.status === 'betaald'} reported={mine.paidReported}
             report={{ what: 'singlet' }} note={mine.status === 'geclaimd' ? 'Je mag nu al betalen, of als je hem in handen hebt.' : 'Je singlet is overhandigd. Rond hier je betaling af.'} />

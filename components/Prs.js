@@ -5,6 +5,7 @@ import { useApp } from './AppProvider';
 import { MON } from '@/lib/content';
 import { PR_DISTANCES, PR_BY_M } from '@/lib/prs';
 import { timeLabel, paceLabel, parseTime } from '@/lib/raceResults';
+import Icon from './Icon';
 
 const dLabel = (iso) => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' });
@@ -61,7 +62,7 @@ export function MyPrs() {
     ev.preventDefault();
     const s = parseTime(edit.time);
     if (!s) return;
-    if (await act('setPr', { distance: edit.d, seconds: s, date: edit.date, url: edit.url.trim() }, `PR op de ${PR_BY_M[edit.d].label} opgeslagen 🏆`)) setMode('list');
+    if (await act('setPr', { distance: edit.d, seconds: s, date: edit.date, url: edit.url.trim() }, `PR op de ${PR_BY_M[edit.d].label} opgeslagen`)) setMode('list');
   }
 
   return (
@@ -69,7 +70,7 @@ export function MyPrs() {
       <div className="section-head"><h3>Mijn PR&apos;s</h3><button className="link" onClick={() => setMode('list')}>{filled.length ? 'PR\'s bewerken' : '+ PR\'s invullen'}</button></div>
       {hints.map((r) => (
         <button key={r.e.id} className="pr-hint" onClick={() => open(r.d, { time: timeLabel(r.s), date: r.e.date })}>
-          🏆 <b>Nieuw PR?</b> {timeLabel(r.s)} op de {r.e.title} ({PR_BY_M[r.d].label}). Tik om hem op te slaan.
+          <Icon name="trophy" /> <b>Nieuw PR?</b> {timeLabel(r.s)} op de {r.e.title} ({PR_BY_M[r.d].label}). Tik om hem op te slaan.
         </button>
       ))}
       {filled.length ? (
@@ -82,7 +83,7 @@ export function MyPrs() {
           ))}
         </div>
       ) : <p className="small muted" style={{ margin: 0 }}>Vul je beste tijden in, van 1 km tot de marathon.</p>}
-      {filled.length > 0 && <p className="small muted" style={{ margin: 0 }}>{hidden ? '🔒 Alleen voor jou zichtbaar' : 'Zichtbaar voor clubgenoten'}{filled.some((d) => mine[d.m].src === 'strava') ? ' · tijden uit Strava kun je aanpassen naar je officiële tijd' : ''}</p>}
+      {filled.length > 0 && <p className="small muted" style={{ margin: 0 }}>{hidden ? <><Icon name="lock" /> Alleen voor jou zichtbaar</> : 'Zichtbaar voor clubgenoten'}{filled.some((d) => mine[d.m].src === 'strava') ? ' · tijden uit Strava kun je aanpassen naar je officiële tijd' : ''}</p>}
 
       {mode === 'list' && (
         <div className="sheet-bg" onClick={() => setMode(null)}>

@@ -1,0 +1,33 @@
+// Eén set strakke lijn-iconen in de stijl van de tabbalk (in plaats van emoji).
+// Gebruik: <Icon name="check" /> — schaalt mee met de tekst en neemt de tekstkleur over.
+const P = {
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  star: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />,
+  calendar: <g><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></g>,
+  home: <path d="M3.5 11L12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z" />,
+  pin: <g><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></g>,
+  route: <g><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" /></g>,
+  camera: <g><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" /><circle cx="12" cy="13.3" r="3.5" /></g>,
+  thumb: <g><path d="M7.5 10.5v9.5H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z" /><path d="M7.5 10.5L11 3.5a2.3 2.3 0 0 1 2.3 2.6l-.6 3.4h5.6a2 2 0 0 1 2 2.4l-1.3 6.3a2.2 2.2 0 0 1-2.2 1.8H7.5" /></g>,
+  trophy: <g><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z" /><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 13.5V17M8.5 20.5h7M9.5 17h5v3.5h-5z" /></g>,
+  lock: <g><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></g>,
+  bell: <g><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></g>,
+  tag: <g><path d="M3.5 12.3V4.5a1 1 0 0 1 1-1h7.8l8.2 8.2a1.2 1.2 0 0 1 0 1.7l-7.1 7.1a1.2 1.2 0 0 1-1.7 0z" /><circle cx="8" cy="8" r="1.4" /></g>,
+  users: <g><circle cx="9" cy="8" r="3.3" /><path d="M2.5 19.5c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5M16 4.8a3.2 3.2 0 0 1 0 6.2M17.8 14.3c2.3.6 3.7 2.4 3.7 5.2" /></g>,
+  crown: <path d="M3.5 8l4.3 3.5L12 5l4.2 6.5L20.5 8l-1.8 10.5H5.3z" />,
+  send: <path d="M4 12l16-8-6 16-2.6-6.6z M11.4 13.4L20 4" />,
+  flag: <g><path d="M5 21V4" /><path d="M5 4h12l-2.5 4L17 12H5" /></g>,
+  sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
+  warn: <g><path d="M12 4l9 16H3z" /><path d="M12 10v4.5M12 17.5v.1" /></g>,
+};
+const FILLED = new Set(['star']);
+
+export default function Icon({ name, size = '1.1em', fill, className = '', style, label }) {
+  const p = P[name];
+  if (!p) return null;
+  const solid = fill ?? FILLED.has(name);
+  return (
+    <svg className={'icon ' + className} viewBox="0 0 24 24" width={size} height={size} aria-hidden={label ? undefined : true} aria-label={label} role={label ? 'img' : undefined}
+      style={{ fill: solid ? 'currentColor' : 'none', ...style }}>{p}</svg>
+  );
+}

@@ -54,7 +54,7 @@ export function RaceResultsBlock({ e }) {
     ev.preventDefault();
     const s = parseTime(time);
     if (!s) return;
-    if (await act('setRace', { eventId: e.id, distance: dist, seconds: s }, 'Je tijd staat erin 🏁')) setEdit(false);
+    if (await act('setRace', { eventId: e.id, distance: dist, seconds: s }, 'Je tijd staat erin')) setEdit(false);
   };
   return (
     <section className="panel race-results">

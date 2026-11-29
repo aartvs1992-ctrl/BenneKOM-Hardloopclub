@@ -845,3 +845,20 @@ button.pr-cell{border:0;font:inherit;color:inherit;cursor:pointer}
 @keyframes bg-in{from{background-color:rgba(3,10,22,0)}}
 main{will-change:auto}
 @media (prefers-reduced-motion: reduce){.sheet,.sheet-bg{animation:none}.top,.top .wrap,.top .brand,.top-title{transition:none}}
+/* lijn-iconen (components/Icon.js) */
+.icon{display:inline-block;vertical-align:-0.16em;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn .icon,.link .icon{margin-right:.35em}
+.welcome-perks li > span:first-child{color:#E2B74A}
+
+
+/* Vloeiende overgang: elke nieuwe pagina schuift zacht in beeld */
+.view{animation:view-in .28s cubic-bezier(.2,.8,.3,1) both}
+@keyframes view-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Tik-feedback: kaarten, rijen en knoppen veren licht in (alleen op touchscreens) */
+@media (hover:none){
+  .btn,.row,a.panel,button.panel,.tile,.wall-item,.strip a,.pr-cell,.chip,.seg button,.ptag,.tagged-strip a,.join-card,.hero-wo,.list > a{transition:transform .12s ease,filter .12s ease;-webkit-tap-highlight-color:transparent}
+  .btn:active,.row:active,a.panel:active,button.panel:active,.tile:active,.wall-item:active,.strip a:active,.pr-cell:active,.chip:active,.ptag:active,.tagged-strip a:active,.join-card:active,.list > a:active{transform:scale(.975);filter:brightness(.97)}
+  .seg button:active{transform:scale(.96)}
+}
+@media (prefers-reduced-motion: reduce){.view{animation:none}}

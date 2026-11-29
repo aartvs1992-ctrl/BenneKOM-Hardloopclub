@@ -10,6 +10,7 @@ import { workoutFor } from '@/lib/workouts';
 import { PROMO, WRAPPED } from '@/lib/content';
 import { thumb } from '@/lib/img';
 import VideoFrame from '@/components/VideoFrame';
+import Icon from '@/components/Icon';
 
 export default function Home() {
   const { data, local } = useApp();
@@ -103,7 +104,7 @@ function NextTraining({ e, img }) {
       {promo && (
         <div className="promo-goal">
           <span className="bar"><span style={{ width: `${Math.min(100, (n / PROMO.goal) * 100)}%` }} /></span>
-          <span className="small"><b className="num">{n} van {PROMO.goal}</b> {n >= PROMO.goal ? 'aanmeldingen: hij gaat door 🍝' : open ? `· aanmelden t/m ${PROMO.deadline}, bij ${PROMO.goal} gaat hij door` : 'aanmeldingen'}</span>
+          <span className="small"><b className="num">{n} van {PROMO.goal}</b> {n >= PROMO.goal ? 'aanmeldingen: hij gaat door!' : open ? `· aanmelden t/m ${PROMO.deadline}, bij ${PROMO.goal} gaat hij door` : 'aanmeldingen'}</span>
         </div>
       )}
       {!special && (workoutFor(e.date)
@@ -131,7 +132,7 @@ function WrappedBanner() {
   return (
     <Link href="/wrapped" className="panel wrapped-banner">
       <span className="w-eb">BenneKOM Wrapped</span>
-      <b>Jouw BenneKOM-jaar {WRAPPED.year} staat klaar ✨</b>
+      <b><Icon name="sparkle" /> Jouw BenneKOM-jaar {WRAPPED.year} staat klaar</b>
       <span className="small">Bekijk je dinsdagen, badges en meer ›</span>
     </Link>
   );

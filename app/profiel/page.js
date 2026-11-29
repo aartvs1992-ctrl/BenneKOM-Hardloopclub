@@ -10,6 +10,7 @@ import { usePhotos } from '@/lib/usePhotos';
 import { MyRaces } from '@/components/RaceResults';
 import { MyPrs } from '@/components/Prs';
 import { reloadBadges } from '@/lib/useBadges';
+import Icon from '@/components/Icon';
 
 export default function Profiel() {
   const { local, updateLocal, refresh, toast } = useApp();
@@ -171,7 +172,7 @@ export default function Profiel() {
         <div className="avatar-pick">
           <button type="button" className="avatar-btn" onClick={() => input.current.click()} aria-label="Kies een profielfoto">
             <Avatar name={fullName} src={shown} size={112} />
-            <span className="avatar-cam" aria-hidden="true">📷</span>
+            <span className="avatar-cam" aria-hidden="true"><Icon name="camera" /></span>
           </button>
           <div className="section" style={{ gap: 6 }}>
             <button type="button" className="btn btn-line btn-sm" onClick={() => input.current.click()}>{shown ? 'Andere foto' : 'Foto kiezen'}</button>
@@ -195,7 +196,7 @@ export default function Profiel() {
           <input className="input" id="pf-song" value={f.song} onChange={(e) => setF({ ...f, song: e.target.value })} placeholder="Artiest – titel" maxLength={80} /></div>
         <div className="field"><label htmlFor="pf-work">Werk?</label>
           <input className="input" id="pf-work" value={f.work} onChange={(e) => setF({ ...f, work: e.target.value })} placeholder="Bijv. docent, monteur, student" maxLength={80} /></div>
-        <div className="field"><label htmlFor="pf-fact">Wat zou mensen over je verbazen? <span className="muted">(iets wat velen niet weten 😉)</span></label>
+        <div className="field"><label htmlFor="pf-fact">Wat zou mensen over je verbazen? <span className="muted">(iets wat velen niet weten)</span></label>
           <textarea className="input" id="pf-fact" rows={2} value={f.fun_fact} onChange={(e) => setF({ ...f, fun_fact: e.target.value })} placeholder="Iets leuks of verrassends" maxLength={200} /></div>
         <button className="btn btn-gold" type="submit" disabled={busy}>{busy ? 'Bezig met opslaan…' : prof ? 'Opslaan' : 'Profiel aanmaken'}</button>
         <p className="note">Je naam, foto en antwoorden zijn zichtbaar voor iedereen die de app gebruikt. Anderen zien ze als ze op je gezicht tikken. Je e-mail niet.</p>
