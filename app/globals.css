@@ -800,3 +800,26 @@ button.pr-cell{border:0;font:inherit;color:inherit;cursor:pointer}
 .prof-head h1{font-size:clamp(26px,8vw,34px);line-height:1}
 .prof-empty{text-align:center;padding:18px 12px}
 .sheet-tabs{margin:0 0 4px}
+
+/* Zwevende tabbalk in de stijl van de nieuwe iOS: doorzichtig glas, los van de onderrand, krimpt bij naar beneden scrollen */
+.tabbar{left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100% - 24px),520px);
+  padding:6px;border-radius:999px;border:1px solid rgba(255,255,255,.55);
+  background:color-mix(in srgb,var(--surface) 70%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:0 10px 30px rgba(7,30,62,.18),0 2px 6px rgba(7,30,62,.08),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:width .35s cubic-bezier(.2,.9,.3,1.1),padding .35s ease,bottom .35s ease}
+.tabbar .in{gap:4px}
+.tabbar a{border-radius:999px;padding:7px 0 6px;transition:background .25s ease,color .25s ease,padding .35s ease}
+.tabbar a span{display:block;line-height:1.2;max-height:16px;overflow:hidden;transition:max-height .3s ease,opacity .2s ease}
+.tabbar a[aria-current="page"]{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--gold-ink)}
+.tabbar a:active{transform:scale(.94)}
+/* bij naar beneden scrollen: smaller en zonder tekst, zoals op de iPhone */
+.tabbar.compact{width:min(calc(100% - 96px),300px);padding:4px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar.compact a{padding:6px 0}
+.tabbar.compact a span{max-height:0;opacity:0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabbar{border-color:rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+  :root:not([data-theme="light"]) .tabbar a[aria-current="page"]{background:rgba(255,255,255,.1)}}
+:root[data-theme="dark"] .tabbar{border-color:rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+:root[data-theme="dark"] .tabbar a[aria-current="page"]{background:rgba(255,255,255,.1)}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.tabbar{background:var(--surface)}}
+@media (prefers-reduced-motion: reduce){.tabbar,.tabbar a,.tabbar a span{transition:none}}

@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from './AppProvider';
@@ -33,6 +34,20 @@ export default function Shell({ children }) {
   const isRoot = TABS.some(([href]) => href === path);
   const { data } = useApp();
   const me = data?.me;
+  // Tabbalk krimpt bij naar beneden scrollen en komt terug bij omhoog scrollen (zoals op de iPhone)
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const on = () => {
+      const y = window.scrollY, d = y - last;
+      if (Math.abs(d) < 6) return;
+      setCompact(d > 0 && y > 80);
+      last = y;
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  useEffect(() => { setCompact(false); }, [path]);
 
   // Nog niet aangemeld: eerst het beginscherm, daarna de hele app
   if (data && !me && !OPEN.some((p) => path.startsWith(p))) return <Welcome />;
@@ -59,12 +74,12 @@ export default function Shell({ children }) {
       <main className="wrap"><div className="view">{children}</div></main>
       {me && <BadgeWatcher />}
       {me && <PromoSheet />}
-      <nav className="tabbar" aria-label="Hoofdmenu">
+      <nav className={'tabbar' + (compact ? ' compact' : '')} aria-label="Hoofdmenu">
         <div className="in">
           {TABS.map(([href, label, icon]) => (
             <Link key={href} href={href} aria-current={tab === href ? 'page' : undefined}>
               <svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>
-              {label}
+              <span>{label}</span>
             </Link>
           ))}
         </div>
