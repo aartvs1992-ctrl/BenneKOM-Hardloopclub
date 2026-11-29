@@ -780,3 +780,4 @@ a.media-item:hover{border-color:var(--gold)}
 .rr-time{font-weight:700;text-align:right;display:flex;flex-direction:column;line-height:1.15}
 .rr-time small{font-weight:400;font-size:11px;color:var(--muted)}
 .rr-form{display:flex;flex-direction:column;gap:10px}
+.rr-mine{display:flex;justify-content:space-between;align-items:center;gap:12px}

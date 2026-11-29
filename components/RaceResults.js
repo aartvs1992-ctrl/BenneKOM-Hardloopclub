@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useApp } from './AppProvider';
-import { Avatar } from './ui';
 import { MON } from '@/lib/content';
 import { distLabel, timeLabel, paceLabel, parseDistances, parseTime } from '@/lib/raceResults';
 
@@ -40,19 +39,16 @@ export function MyRaces({ me, h, title }) {
   );
 }
 
-// Op de wedstrijdpagina (na afloop): alle BenneKOM-tijden per afstand, en je eigen tijd invullen of aanpassen
+// Op de wedstrijdpagina (na afloop): alleen je eigen tijd, invullen of aanpassen.
+// Bewust geen ranglijst: het gaat om je eigen prestatie. Je uitslagen staan op je profiel, ook voor clubgenoten.
 export function RaceResultsBlock({ e }) {
   const { data, act } = useApp();
-  const [edit, setEdit] = useState(false);
+  const mine = (data.raceResults?.[e.id] || []).find((r) => r.p.me);
   const opts = parseDistances(e.distances);
-  const rows = (data.raceResults?.[e.id] || []).slice();
-  const mine = rows.find((r) => r.p.me);
-  const signed = Boolean(data.mine?.[e.id]);
+  const [edit, setEdit] = useState(false);
   const [dist, setDist] = useState(mine?.d || opts[0] || 10000);
   const [time, setTime] = useState(mine ? timeLabel(mine.s) : '');
-  if (!rows.length && !signed) return null;
-  const byDist = {};
-  for (const r of rows) (byDist[r.d] ||= []).push(r);
+  if (!data.mine?.[e.id] && !mine) return null;
   const save = async (ev) => {
     ev.preventDefault();
     const s = parseTime(time);
@@ -61,24 +57,15 @@ export function RaceResultsBlock({ e }) {
   };
   return (
     <section className="panel race-results">
-      <h3>BenneKOM-uitslagen</h3>
-      {Object.keys(byDist).sort((a, b) => b - a).map((d) => (
-        <div key={d} className="rr-group">
-          <span className="eyebrow">{distLabel(+d)}</span>
-          <ol className="rr-list">
-            {byDist[d].sort((a, b) => a.s - b.s).map((r, i) => (
-              <li key={i} className={r.p.me ? 'me' : ''}>
-                <span className="rr-pos num">{i + 1}</span>
-                <Avatar name={r.p.name} src={r.p.avatar} size={30} />
-                <span className="rr-name">{r.p.me ? 'Jij' : r.p.name}</span>
-                <span className="rr-time num">{timeLabel(r.s)}<small>{paceLabel(r.s, r.d)}</small></span>
-              </li>
-            ))}
-          </ol>
+      <h3>Jouw uitslag</h3>
+      {mine && !edit && (
+        <div className="rr-mine">
+          <span><b>{distLabel(mine.d)}</b><br /><span className="small muted">{paceLabel(mine.s, mine.d)}{mine.src === 'strava' ? ' · via Strava' : ''}</span></span>
+          <span className="num race-time">{timeLabel(mine.s)}</span>
         </div>
-      ))}
-      {!rows.length && <p className="small muted" style={{ margin: 0 }}>Nog geen tijden. Vul de jouwe in, of koppel Strava: dan komt hij er vanzelf in.</p>}
-      {signed && (!edit ? (
+      )}
+      {!mine && !edit && <p className="small muted" style={{ margin: 0 }}>Nog geen tijd. Vul hem in, of koppel Strava: dan komt hij er vanzelf in. Je uitslagen staan op je profiel.</p>}
+      {!edit ? (
         <button className="link" style={{ alignSelf: 'flex-start' }} onClick={() => setEdit(true)}>{mine ? 'Je tijd aanpassen' : '+ Vul je tijd in'}</button>
       ) : (
         <form className="rr-form" onSubmit={save}>
@@ -95,7 +82,7 @@ export function RaceResultsBlock({ e }) {
             {mine && <button className="link small" type="button" onClick={() => act('deleteRace', { eventId: e.id }, 'Tijd verwijderd')}>Verwijder</button>}
           </div>
         </form>
-      ))}
+      )}
     </section>
   );
 }

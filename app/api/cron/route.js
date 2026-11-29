@@ -4,8 +4,10 @@
 import { all } from '@/lib/db';
 import { withTrainings, todayISO } from '@/lib/club';
 import { sendPush } from '@/lib/push';
+import { scanStrava } from '@/lib/badgeScan';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function GET(req) {
   const secret = process.env.CRON_SECRET;
@@ -54,5 +56,18 @@ export async function GET(req) {
     if (dl === tomorrow) out.push(await sendPush('deadlines', { title: `Morgen sluit de inschrijving: ${e.title}`, body: `Inschrijven kan tot en met ${day}.`, url: '/event/' + e.id }));
     else if (dl === inWeek) out.push(await sendPush('deadlines', { title: `Nog een week om in te schrijven: ${e.title}`, body: `De inschrijving sluit ${day}.`, url: '/event/' + e.id }));
   }
-  return Response.json({ today, results: out });
+  // Wedstrijduitslagen uit Strava ophalen voor iedereen die de afgelopen 3 dagen een wedstrijd liep
+  // (en Strava gekoppeld heeft), ook als ze de app zelf niet openen
+  const recent = new Set(events.filter((e) => e.type === 'wedstrijd' && e.date < today && e.date >= todayISO(new Date(Date.now() - 3 * 864e5))).map((e) => e.id));
+  const [links, done] = await Promise.all([all('strava_links').catch(() => []), all('race_results').catch(() => null)]);
+  const races = { scanned: 0, found: 0 };
+  if (recent.size && done) {
+    const has = new Set(done.map((r) => r.device_id + '|' + r.event_id));
+    const linked = new Set(links.map((l) => l.device_id));
+    const devices = [...new Set(participants.filter((p) => recent.has(p.event_id) && linked.has(p.device_id) && !has.has(p.device_id + '|' + p.event_id)).map((p) => p.device_id))];
+    for (const d of devices.slice(0, 25)) { // ruim binnen de Strava-limiet
+      try { const r = await scanStrava(d, { force: false }); races.scanned++; races.found += r.racesAdded || 0; } catch {}
+    }
+  }
+  return Response.json({ today, results: out, races });
 }
