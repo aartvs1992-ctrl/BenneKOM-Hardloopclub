@@ -117,7 +117,7 @@ export async function POST(req) {
         const runDate = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : null;
         const url = b.url ? String(b.url).trim().slice(0, 200) : null;
         if (url && !stravaActivityId(url)) return bad('Plak een link naar een Strava-activiteit, zoals strava.com/activities/123456789.');
-        await upsert('personal_records', { device_id: device, distance, seconds, run_date: runDate, strava_url: url, updated_at: new Date().toISOString() }, ['device_id', 'distance']);
+        await upsert('personal_records', { device_id: device, distance, seconds, run_date: runDate, strava_url: url, source: 'manual', updated_at: new Date().toISOString() }, ['device_id', 'distance']);
         break;
       }
       case 'deletePr': {

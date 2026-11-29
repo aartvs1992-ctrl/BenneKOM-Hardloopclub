@@ -77,7 +77,7 @@ export function MyPrs() {
               <button key={d.m} className="row" style={{ gridTemplateColumns: '1fr auto' }} onClick={() => open(d.m)}>
                 <span style={{ minWidth: 0, textAlign: 'left' }}>
                   <span className="t">{d.label}</span><br />
-                  <span className="s">{r ? `${paceLabel(r.s, d.m)}${r.date ? ' · ' + dLabel(r.date) : ''}${r.url ? ' · Strava' : ''}` : 'Nog niet ingevuld'}</span>
+                  <span className="s">{r ? `${paceLabel(r.s, d.m)}${r.date ? ' · ' + dLabel(r.date) : ''}${r.src === 'strava' ? ' · uit Strava, tik om je officiële tijd in te vullen' : r.url ? ' · Strava' : ''}` : 'Nog niet ingevuld'}</span>
                 </span>
                 <span className={'num ' + (r ? 'race-time' : 'muted')}>{r ? timeLabel(r.s) : '+'}</span>
               </button>
