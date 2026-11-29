@@ -170,7 +170,7 @@ export function MemberSheet({ p, onClose }) {
         </>}
         {cur === 'run' && <>
           <PrList me={p.me} h={p.bh} title={p.me ? 'Jouw PR\'s' : 'PR\'s van ' + first} />
-          <MyRaces me={p.me} h={p.bh} title={p.me ? 'Jouw wedstrijden' : 'Wedstrijden van ' + first} />
+          <MyRaces me={p.me} h={p.bh} title="Met BenneKOM gelopen" />
         </>}
         {cur === 'fotos' && <TaggedPhotos me={p.me} h={p.bh} title={p.me ? 'Jij op de foto' : first + ' op de foto'} />}
         {p.dm && <Link className="btn btn-gold" href={'/berichten/' + p.dm}>Stuur {first} een bericht</Link>}

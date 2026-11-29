@@ -10,7 +10,7 @@ const dLabel = (iso) => { const d = new Date(iso + 'T12:00:00'); return `${d.get
 const eventsById = (data) => Object.fromEntries([...(data.past || []), ...(data.events || [])].map((e) => [e.id, e]));
 
 // Alle uitslagen van één persoon (jij: me, een ander: zijn handle), nieuwste eerst, met PR per afstand
-export function MyRaces({ me, h, title }) {
+export function MyRaces({ me, h, title, sub }) {
   const { data } = useApp();
   if (!data?.raceResults) return null;
   const evs = eventsById(data);
@@ -24,6 +24,7 @@ export function MyRaces({ me, h, title }) {
   return (
     <section className="section races-mine">
       <div className="section-head"><b>{title}</b><span className="small muted">{list.length}</span></div>
+      {sub && <p className="small muted" style={{ margin: '-6px 0 0' }}>{sub}</p>}
       <div className="list">
         {list.map((r) => (
           <Link key={r.id} className="row race-row" href={'/event/' + r.id}>

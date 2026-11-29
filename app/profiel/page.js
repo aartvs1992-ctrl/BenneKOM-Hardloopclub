@@ -150,7 +150,7 @@ export default function Profiel() {
           </div>
           {tab === 'run' && <>
             <MyPrs />
-            <MyRaces me title="Mijn wedstrijden" />
+            <MyRaces me title="Met BenneKOM gelopen" sub="Wedstrijden uit de clubagenda waarvoor je je in de app aanmeldde." />
             <NoRaces />
           </>}
           {tab === 'badges' && <BadgesPanel />}
@@ -241,7 +241,7 @@ function NoRaces() {
   const { data } = useApp();
   const any = Object.values(data?.raceResults || {}).some((rows) => rows.some((r) => r.p.me));
   if (any) return null;
-  return <p className="small muted" style={{ margin: 0 }}>Je wedstrijden verschijnen hier vanzelf: meld je in de Agenda aan voor een wedstrijd, en je tijd komt via Strava binnen of je vult hem zelf in.</p>;
+  return <p className="small muted" style={{ margin: 0 }}>Hier komen de wedstrijden uit de clubagenda waarvoor je je in de app aanmeldt. Je tijd komt via Strava binnen, of je vult hem zelf in. Je beste tijden ooit zet je bij je PR's.</p>;
 }
 
 function NoPhotos() {
