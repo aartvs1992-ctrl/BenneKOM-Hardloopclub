@@ -70,6 +70,14 @@ export default function Shell({ children }) {
     return () => { window.removeEventListener('scroll', on); if (raf) cancelAnimationFrame(raf); };
   }, []);
   useEffect(() => { setCompact(false); setTitle(''); setTopSmall(window.scrollY > 8); }, [path]);
+  // Hoogte van de bovenbalk als CSS-variabele, zodat plakkende koppen (zoals de maanden in de agenda) er netjes onder hangen
+  useEffect(() => {
+    const bar = document.querySelector('.top');
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    const set = () => document.documentElement.style.setProperty('--top-h', bar.offsetHeight + 'px');
+    const ro = new ResizeObserver(set); ro.observe(bar); set();
+    return () => ro.disconnect();
+  }, [data?.me]);
 
   // Nog niet aangemeld: eerst het beginscherm, daarna de hele app
   if (data && !me && !OPEN.some((p) => path.startsWith(p))) return <Welcome />;

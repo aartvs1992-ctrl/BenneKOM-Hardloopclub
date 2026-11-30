@@ -1,12 +1,13 @@
 'use client';
 // All-time PR's: zelf invullen op je profiel (eventueel vanuit een Strava-link), tonen op de ledenkaart.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ShareCard from './ShareCard';
 import { useApp } from './AppProvider';
 import { MON } from '@/lib/content';
 import { PR_DISTANCES, PR_BY_M } from '@/lib/prs';
 import { timeLabel, paceLabel, parseTime } from '@/lib/raceResults';
 import Icon from './Icon';
+import { confetti, CountUp } from './Celebrate';
 
 const dLabel = (iso) => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' });
@@ -38,6 +39,15 @@ export function MyPrs() {
   const [mode, setMode] = useState(null); // null | 'list' | { d, time, date, url }
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState(null);
+  const [fresh, setFresh] = useState(null); // net verbeterd PR: { d, from } — telt af naar de nieuwe tijd met confetti
+  useEffect(() => {
+    if (!fresh) return;
+    const cell = document.querySelector(`.pr-cell[data-d="${fresh.d}"]`);
+    cell?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const a = setTimeout(() => confetti(cell), 280);
+    const b = setTimeout(() => setFresh(null), 4000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [fresh]);
   if (!data?.me) return null;
   const mine = Object.fromEntries((data.prs?.me || []).map((r) => [r.d, r]));
   const filled = PR_DISTANCES.filter((d) => mine[d.m]);
@@ -64,7 +74,13 @@ export function MyPrs() {
     ev.preventDefault();
     const s = parseTime(edit.time);
     if (!s) return;
-    if (await act('setPr', { distance: edit.d, seconds: s, date: edit.date, url: edit.url.trim() }, `PR op de ${PR_BY_M[edit.d].label} opgeslagen`)) setMode('list');
+    const prev = mine[edit.d]?.s;
+    const better = !prev || s < prev;
+    const gain = prev && s < prev ? prev - s : 0;
+    const msg = gain ? `Nieuw PR op de ${PR_BY_M[edit.d].label}! ${gain < 60 ? gain + ' sec' : timeLabel(gain)} sneller` : `PR op de ${PR_BY_M[edit.d].label} opgeslagen`;
+    if (await act('setPr', { distance: edit.d, seconds: s, date: edit.date, url: edit.url.trim() }, msg)) {
+      if (better) { setMode(null); setFresh({ d: edit.d, from: prev || 0 }); } else setMode('list');
+    }
   }
 
   return (
@@ -78,9 +94,9 @@ export function MyPrs() {
       {filled.length ? (
         <div className="pr-grid">
           {filled.map((d) => (
-            <button key={d.m} className="pr-cell" onClick={() => open(d.m)}>
+            <button key={d.m} data-d={d.m} className={'pr-cell' + (fresh?.d === d.m ? ' fresh' : '')} onClick={() => open(d.m)}>
               <span className="lbl">{d.short}</span>
-              <span className="num big">{timeLabel(mine[d.m].s)}</span>
+              <span className="num big">{fresh?.d === d.m ? <CountUp from={fresh.from} to={mine[d.m].s} fmt={(n) => timeLabel(Math.round(n))} delay={250} /> : timeLabel(mine[d.m].s)}</span>
             </button>
           ))}
         </div>

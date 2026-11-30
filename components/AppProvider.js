@@ -3,6 +3,18 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { usePathname } from 'next/navigation';
 import { NOTIF_TYPES } from '@/lib/content';
 import { PACK_HEADER, unpack } from '@/lib/pack';
+import Icon from './Icon';
+
+// Welk pictogram past bij een melding: waarschuwing bij iets wat mislukte, anders een vinkje (of iets passenders)
+function toastIcon(m) {
+  const s = String(m || '');
+  if (/\bniet\b|geen verbinding|te groot|duurt|geldig|fout|mislukt|probeer/i.test(s)) return 'warn';
+  if (/^Nieuw PR/.test(s)) return 'trophy';
+  if (/^welkom/i.test(s)) return 'sparkle';
+  if (/^meldingen/i.test(s)) return 'bell';
+  if (/gemaild|verstuurd/i.test(s)) return 'send';
+  return 'check';
+}
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
@@ -29,7 +41,7 @@ export default function AppProvider({ children }) {
   const [local, setLocal] = useState(null); // { device, name, done:[], notif:{} }
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const [toastMsg, setToastMsg] = useState('');
+  const [toastMsg, setToastMsg] = useState(null); // { m, id, out }
   const t = useRef();
   const dataRef = useRef(null);
   useEffect(() => { dataRef.current = data; }, [data]);
@@ -62,11 +74,17 @@ export default function AppProvider({ children }) {
     setLocal((prev) => { const v = { ...prev, ...patch }; writeLocal(v); return v; });
   }, []);
 
-  const toast = useCallback((m) => {
-    setToastMsg(m);
+  const hideToast = useCallback(() => {
     clearTimeout(t.current);
-    t.current = setTimeout(() => setToastMsg(''), 2600);
+    setToastMsg((o) => (o ? { ...o, out: true } : o));
+    t.current = setTimeout(() => setToastMsg(null), 260);
   }, []);
+  const toast = useCallback((m) => {
+    if (!m) return;
+    setToastMsg({ m: String(m), id: Date.now() });
+    clearTimeout(t.current);
+    t.current = setTimeout(hideToast, 2800);
+  }, [hideToast]);
 
   const lastFocus = useRef(0);
   const refresh = useCallback(async () => {
@@ -193,7 +211,12 @@ export default function AppProvider({ children }) {
   return (
     <Ctx.Provider value={{ local, updateLocal, data, error, refresh, act, toast }}>
       {children}
-      {toastMsg ? <div className="toast" role="status">{toastMsg}</div> : null}
+      {toastMsg ? (
+        <div key={toastMsg.id} className={'toast t-' + toastIcon(toastMsg.m) + (toastMsg.out ? ' out' : '')} role="status" onClick={hideToast}>
+          <span className="toast-i"><Icon name={toastIcon(toastMsg.m)} /></span>
+          <span>{toastMsg.m}</span>
+        </div>
+      ) : null}
     </Ctx.Provider>
   );
 }

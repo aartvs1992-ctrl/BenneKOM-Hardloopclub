@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from './AppProvider';
 import Badge from './Badge';
+import { confetti } from './Celebrate';
 import { BADGES, TIERS, TIER_ORDER } from '@/lib/badges';
 import { useBadges } from '@/lib/useBadges';
 
@@ -15,6 +16,12 @@ const writeSeen = (device, ids) => { try { localStorage.setItem(SEEN, JSON.strin
 export const byRarity = (a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) || String(b.date).localeCompare(String(a.date));
 
 export function UnlockSheet({ list, onClose }) {
+  // Confetti zodra de badge in beeld komt
+  useEffect(() => {
+    if (!list?.length) return;
+    const t = setTimeout(() => confetti(document.querySelector('.unlock-glow'), { count: 140 }), 350);
+    return () => clearTimeout(t);
+  }, [list?.length]);
   useEffect(() => {
     const k = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k);

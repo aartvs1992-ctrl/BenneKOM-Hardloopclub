@@ -961,3 +961,43 @@ main{will-change:auto}
 .bg-strip button.on{box-shadow:0 0 0 3px var(--gold);transform:scale(.96)}
 .bg-strip img{width:100%;height:100%;object-fit:cover;display:block}
 .share-preview{width:min(52%,230px)}
+
+/* Lightbox: groeit uit het fotootje, veeg naar beneden om terug te gaan */
+.lightbox{background:transparent}
+.lb-bg{position:absolute;inset:0;z-index:-1;background:#030A16;transition:opacity .25s ease}
+.lb-fly{position:fixed;z-index:31;margin:0;object-fit:cover;pointer-events:none;will-change:left,top,width,height}
+.lightbox.lb-in .lb-bg{animation:lb-fade .34s ease both}
+.lightbox.lb-in .zoom-box img{opacity:0}
+.lightbox.lb-in .lb-top,.lightbox.lb-in .lb-bar,.lightbox.lb-in .lb-nav,
+.lightbox.lb-pulling .lb-top,.lightbox.lb-pulling .lb-bar,.lightbox.lb-pulling .lb-nav,
+.lightbox.lb-back .lb-top,.lightbox.lb-back .lb-bar,.lightbox.lb-back .lb-nav,
+.lightbox.lb-out .lb-top,.lightbox.lb-out .lb-bar,.lightbox.lb-out .lb-nav{opacity:0;pointer-events:none}
+.lightbox.lb-pulling .lb-bg{transition:none}
+.lightbox.lb-back .lb-bg,.lightbox.lb-out .lb-bg{opacity:0!important;transition:opacity .3s ease}
+.lightbox.lb-back .zoom-box{visibility:hidden}
+.lightbox.lb-out .zoom-box{opacity:0;transform:scale(.94);transition:opacity .2s ease,transform .2s ease}
+@keyframes lb-fade{from{opacity:0}}
+@media (prefers-reduced-motion: reduce){.lightbox.lb-in .lb-bg{animation:none}}
+
+/* Agenda: maandkoppen blijven bovenaan plakken tijdens scrollen */
+h3.month{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top-h,56px) - 1px);z-index:5;margin-inline:-16px;padding:9px 16px 7px;background:color-mix(in srgb,var(--bg) 93%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){h3.month{background:var(--bg)}}
+
+/* Meldingen: glazen pil bovenin (zoals iOS), met pictogram; tik om weg te halen */
+.toast{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;left:50%;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(440px,calc(100% - 24px));padding:9px 18px 9px 9px;border-radius:24px;font-weight:600;font-size:14px;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 10px 30px rgba(3,10,22,.18),0 1px 3px rgba(3,10,22,.08);cursor:pointer;animation:toast-in .5s cubic-bezier(.2,1.25,.35,1) both}
+.toast.out{animation:toast-out .26s ease-in both}
+.toast-i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-size:15px}
+.toast.t-warn .toast-i{background:#D9822B}
+.toast.t-sparkle .toast-i,.toast.t-bell .toast-i,.toast.t-send .toast-i{background:var(--gold);color:var(--navy)}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,-130%) scale(.9)}}
+@keyframes toast-out{to{opacity:0;transform:translate(-50%,-120%) scale(.94)}}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.toast{background:var(--surface)}}
+@media (prefers-reduced-motion: reduce){.toast,.toast.out{animation-duration:.01s}}
+
+/* Feestje: confetti en een nieuw PR dat oplicht */
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+.pr-cell.fresh{animation:pr-pop .7s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 0 0 2px var(--gold),0 8px 24px color-mix(in srgb,var(--gold) 35%,transparent)}
+.pr-cell.fresh .num{color:var(--gold-ink);font-variant-numeric:tabular-nums}
+@keyframes pr-pop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.toast.t-trophy .toast-i{background:var(--gold);color:var(--navy)}
+@media (prefers-reduced-motion: reduce){.pr-cell.fresh{animation:none}}

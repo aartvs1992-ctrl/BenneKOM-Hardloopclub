@@ -109,6 +109,7 @@ export default function Fotos() {
   const [filter, setFilter] = useState('all');
   const [progress, setProgress] = useState(null);
   const input = useRef(null);
+  const from = useRef(null); // plek van het fotootje waar je op tikte: de grote foto groeit daaruit
   // Via de racedag-kaart: /fotos?album=Zevenheuvelenloop&datum=2026-11-15 vult de wedstrijd alvast in
   const [preset, setPreset] = useState(null);
   useEffect(() => {
@@ -273,7 +274,7 @@ export default function Fotos() {
       {shown.length ? (
         <div className="wall">
           {shown.map((p, i) => (
-            <button key={p.id} className="wall-item" onClick={() => setOpen(i)} aria-label={p.caption || 'Foto van ' + p.name}>
+            <button key={p.id} className="wall-item" data-id={p.id} onClick={(e) => { from.current = e.currentTarget.querySelector('img'); setOpen(i); }} aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <FadeImg src={p.url} width={640} priority={i < 6} alt={p.caption || p.alt || ''} style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined} />
               {p.video && <VideoFrame src={p.video} />}
@@ -293,6 +294,7 @@ export default function Fotos() {
         <Lightbox
           p={shown[open]}
           pos={`${open + 1} / ${shown.length}`}
+          from={from}
           onClose={() => setOpen(null)}
           onPrev={open > 0 ? () => setOpen(open - 1) : null}
           onNext={open < shown.length - 1 ? () => setOpen(open + 1) : null}
@@ -306,7 +308,8 @@ export default function Fotos() {
 }
 
 // Foto met inzoomen: twee vingers (pinch), dubbeltik of dubbelklik, scrollwiel. Ingezoomd kun je slepen.
-function ZoomImg({ src, alt, onSwipe, onTap }) {
+function ZoomImg({ src, alt, onSwipe, onTap, onPull, onPullEnd }) {
+  const [pull, setPull] = useState(null); // naar beneden vegen om te sluiten: { x, y }
   const [t, setT] = useState({ s: 1, x: 0, y: 0 });
   const g = useRef({});
   const box = useRef(null);
@@ -328,7 +331,7 @@ function ZoomImg({ src, alt, onSwipe, onTap }) {
   function start(e) {
     const ts = e.touches;
     if (ts.length === 2) g.current = { pinch: dist(ts[0], ts[1]), s0: t.s, x0: t.x, y0: t.y, cx: (ts[0].clientX + ts[1].clientX) / 2, cy: (ts[0].clientY + ts[1].clientY) / 2 };
-    else if (ts.length === 1) g.current = { ...g.current, pinch: 0, px: ts[0].clientX, py: ts[0].clientY, x0: t.x, y0: t.y, moved: false };
+    else if (ts.length === 1) g.current = { ...g.current, pinch: 0, px: ts[0].clientX, py: ts[0].clientY, x0: t.x, y0: t.y, moved: false, axis: null, t0: Date.now() };
   }
   function move(e) {
     const ts = e.touches, s = g.current;
@@ -342,12 +345,27 @@ function ZoomImg({ src, alt, onSwipe, onTap }) {
       e.preventDefault();
       s.moved = true;
       setT(clamp(t.s, s.x0 + ts[0].clientX - s.px, s.y0 + ts[0].clientY - s.py));
+    } else if (ts.length === 1 && onPull) {
+      const dx = ts[0].clientX - s.px, dy = ts[0].clientY - s.py;
+      if (!s.axis && Math.hypot(dx, dy) > 8) s.axis = dy > 0 && dy > Math.abs(dx) ? 'y' : 'x';
+      if (s.axis === 'y') {
+        e.preventDefault();
+        const y = Math.max(0, dy);
+        setPull({ x: dx, y });
+        onPull(Math.min(1, y / 300));
+      }
     }
   }
   function end(e) {
     const s = g.current;
     if (e.touches.length || s.pinch) { if (!e.touches.length) g.current.pinch = 0; return; }
     const c = e.changedTouches[0], dx = c.clientX - s.px, dy = c.clientY - s.py;
+    if (s.axis === 'y') {
+      s.axis = null;
+      const fast = dy / Math.max(1, Date.now() - s.t0) > 0.6;
+      if (dy > 110 || (fast && dy > 40)) { onPullEnd?.(true); return; }
+      setPull(null); onPullEnd?.(false); return;
+    }
     if (t.s === 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { onSwipe(dx > 0 ? 'prev' : 'next'); return; }
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
       const now = Date.now();
@@ -367,44 +385,127 @@ function ZoomImg({ src, alt, onSwipe, onTap }) {
       style={{ cursor: t.s > 1 ? 'grab' : 'zoom-in' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={thumb(src, 1200, 80)} alt={alt} draggable={false}
-        style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`, transition: g.current.pinch || g.current.moved || g.current.drag ? 'none' : 'transform .18s ease-out' }} />
+        style={pull
+          ? { transform: `translate(${pull.x}px, ${pull.y}px) scale(${1 - Math.min(1, pull.y / 300) * 0.35})`, transition: 'none', borderRadius: Math.min(14, pull.y / 8) }
+          : { transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`, transition: g.current.pinch || g.current.moved || g.current.drag ? 'none' : 'transform .18s ease-out' }} />
     </div>
   );
 }
 
 // Video in het grote scherm: speelt pas af als je hem opent (het overzicht laadt alleen het plaatje)
-function VideoView({ p, onSwipe }) {
+function VideoView({ p, onSwipe, onDown }) {
   const start = useRef(null);
   return (
     <div className="zoom-box video-box"
       onTouchStart={(e) => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
-      onTouchEnd={(e) => { const s = start.current; if (!s) return; const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y; if (Math.abs(dx) > 80 && Math.abs(dx) > 2 * Math.abs(dy)) onSwipe(dx > 0 ? 'prev' : 'next'); }}>
+      onTouchEnd={(e) => { const s = start.current; if (!s) return; const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y; if (Math.abs(dx) > 80 && Math.abs(dx) > 2 * Math.abs(dy)) onSwipe(dx > 0 ? 'prev' : 'next'); else if (dy > 120 && dy > 2 * Math.abs(dx)) onDown?.(); }}>
       <video key={p.id} src={p.video} poster={p.url} controls playsInline autoPlay preload="metadata" />
     </div>
   );
 }
 
-function Lightbox({ p, pos, onClose, onPrev, onNext, onLike, onDelete, onTag }) {
+// Vliegend plaatje: van de ene plek naar de andere (fotootje in de wall <-> groot in beeld)
+function flyImg(src, a, b, radius, ms) {
+  const el = document.createElement('img');
+  el.src = src; el.alt = ''; el.className = 'lb-fly';
+  document.body.appendChild(el);
+  const box = (r, rad) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad + 'px' });
+  Object.assign(el.style, box(b, radius[1]));
+  const anim = el.animate([box(a, radius[0]), box(b, radius[1])], { duration: ms, easing: 'cubic-bezier(.2,.85,.25,1)' });
+  return { el, done: anim.finished.catch(() => {}) };
+}
+const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const inView = (r) => r && r.width > 0 && r.bottom > 40 && r.top < innerHeight - 40;
+// Past een foto (verhouding w/h) in een vak, zoals object-fit: contain
+function fit(box, ratio) {
+  let w = box.width, h = w / ratio;
+  if (h > box.height) { h = box.height; w = h * ratio; }
+  return { left: box.left + (box.width - w) / 2, top: box.top + (box.height - h) / 2, width: w, height: h };
+}
+
+function Lightbox({ p, pos, from, onClose, onPrev, onNext, onLike, onDelete, onTag }) {
   const [sure, setSure] = useState(false);
   const [ui, setUi] = useState(true);
+  const [phase, setPhase] = useState(() => (from?.current && !calm() ? 'in' : 'open')); // in | open | out
+  const root = useRef(null), bg = useRef(null);
   useEffect(() => { setSure(false); }, [p.id]);
+
+  // Openen: het fotootje uit de wall groeit naar het grote beeld
   useEffect(() => {
-    const k = (e) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowLeft' && onPrev) onPrev(); if (e.key === 'ArrowRight' && onNext) onNext(); };
+    const thumbEl = from?.current;
+    if (from) from.current = null;
+    if (phase !== 'in' || !thumbEl) { setPhase('open'); return; }
+    const a = thumbEl.getBoundingClientRect();
+    const stage = root.current.querySelector('.lb-img').getBoundingClientRect();
+    const ratio = p.width && p.height ? p.width / p.height : a.width / a.height;
+    const f = flyImg(thumbEl.currentSrc || thumbEl.src, a, fit(stage, ratio), [10, 0], 340);
+    thumbEl.style.visibility = 'hidden';
+    let gone = false;
+    f.done.then(() => {
+      thumbEl.style.visibility = '';
+      if (gone) return;
+      setPhase('open');
+      // Het vliegende plaatje blijft liggen tot de scherpe foto geladen is
+      const big = root.current?.querySelector('.zoom-box img');
+      const drop = () => { f.el.style.transition = 'opacity .15s'; f.el.style.opacity = '0'; setTimeout(() => f.el.remove(), 160); };
+      if (!big || big.complete) drop();
+      else { big.addEventListener('load', drop, { once: true }); big.addEventListener('error', drop, { once: true }); setTimeout(drop, 2500); }
+    });
+    return () => { gone = true; f.el.remove(); thumbEl.style.visibility = ''; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sluiten: de grote foto vliegt terug naar zijn plekje in de wall
+  const closing = useRef(false);
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
+    const big = root.current?.querySelector('.zoom-box img, .zoom-box video');
+    let item = document.querySelector(`.wall-item[data-id="${CSS.escape(String(p.id))}"]`);
+    if (item && !inView(item.getBoundingClientRect())) item.scrollIntoView({ block: 'center' });
+    const thumbEl = item?.querySelector('img');
+    const b = thumbEl?.getBoundingClientRect();
+    if (calm() || !big || !inView(b)) {
+      setPhase('out');
+      setTimeout(onClose, calm() ? 0 : 200);
+      return;
+    }
+    const a = big.getBoundingClientRect();
+    const f = flyImg(big.tagName === 'IMG' ? big.currentSrc || big.src : p.url, a, b, [parseFloat(big.style.borderRadius) || 0, 10], 320);
+    thumbEl.style.visibility = 'hidden';
+    setPhase('back');
+    f.done.then(() => { thumbEl.style.visibility = ''; f.el.remove(); onClose(); });
+  };
+  // Naar beneden vegen: de achtergrond wordt doorzichtig, loslaten sluit of veert terug
+  const onPull = (k) => {
+    if (bg.current) bg.current.style.opacity = String(1 - k * 0.85);
+    root.current?.classList.toggle('lb-pulling', k > 0);
+  };
+  const onPullEnd = (shut) => {
+    if (shut) { close(); return; }
+    if (bg.current) bg.current.style.opacity = '';
+    root.current?.classList.remove('lb-pulling');
+  };
+
+  useEffect(() => {
+    const k = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft' && onPrev) onPrev(); if (e.key === 'ArrowRight' && onNext) onNext(); };
     window.addEventListener('keydown', k);
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ''; };
-  }, [onClose, onPrev, onNext]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.id, onPrev, onNext]);
 
   return (
-    <div className={'lightbox' + (ui ? '' : ' lb-clean')} role="dialog" aria-modal="true" aria-label="Foto">
+    <div ref={root} className={'lightbox lb-' + phase + (ui ? '' : ' lb-clean')} role="dialog" aria-modal="true" aria-label="Foto">
+      <div className="lb-bg" ref={bg} />
       <div className="lb-top">
         <span className="lb-pos">{pos}</span>
-        <button className="lb-close" onClick={onClose} aria-label="Sluiten">×</button>
+        <button className="lb-close" onClick={close} aria-label="Sluiten">×</button>
       </div>
       <div className="lb-img">
         {p.video
-          ? <VideoView p={p} onSwipe={(d) => (d === 'prev' ? onPrev?.() : onNext?.())} />
-          : <ZoomImg src={p.url} alt={p.caption || p.alt || ''} onSwipe={(d) => (d === 'prev' ? onPrev?.() : onNext?.())} onTap={() => setUi((v) => !v)} />}
+          ? <VideoView p={p} onSwipe={(d) => (d === 'prev' ? onPrev?.() : onNext?.())} onDown={close} />
+          : <ZoomImg src={p.url} alt={p.caption || p.alt || ''} onSwipe={(d) => (d === 'prev' ? onPrev?.() : onNext?.())} onTap={() => setUi((v) => !v)} onPull={onPull} onPullEnd={onPullEnd} />}
         {onPrev && <button className="lb-nav prev" onClick={onPrev} aria-label="Vorige">‹</button>}
         {onNext && <button className="lb-nav next" onClick={onNext} aria-label="Volgende">›</button>}
       </div>
