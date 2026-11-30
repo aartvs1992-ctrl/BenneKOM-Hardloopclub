@@ -7,6 +7,7 @@ import Badge from '@/components/Badge';
 import { UnlockSheet } from '@/components/BadgeUnlock';
 import { useBadges } from '@/lib/useBadges';
 import { CATEGORIES, TIERS, nextBadge } from '@/lib/badges';
+import Ring from '@/components/Ring';
 import Icon from '@/components/Icon';
 
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
@@ -56,11 +57,10 @@ export default function Badges() {
 
       {next && (
         <button type="button" className="panel badge-next" onClick={() => setOpen(next)}>
-          <Badge b={next} size={64} locked />
+          <Ring value={next.have / next.need} size={82} stroke={5} label={`${next.have} van ${next.need}`}><Badge b={next} size={62} locked /></Ring>
           <span className="badge-next-body">
             <span className="eyebrow">Volgende badge</span>
             <b>{next.name}</b>
-            <span className="badge-bar"><i style={{ width: `${Math.round((next.have / next.need) * 100)}%` }} /></span>
             <span className="small muted">{next.have} van {next.need}{next.unit ? ' ' + next.unit : ''} · nog {next.need - next.have} te gaan</span>
           </span>
         </button>

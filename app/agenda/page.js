@@ -1,4 +1,5 @@
 'use client';
+import Empty from '@/components/Empty';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/AppProvider';
@@ -24,6 +25,27 @@ export default function Agenda() {
   const [plan, setPlan] = useState(false);
   const [run, setRun] = useState(EMPTY_RUN);
   const [back, setBack] = useState(false); // terugkijken: afgelopen trainingen en events
+  // Eenmalig laten zien dat je een training naar links kunt vegen om je aan te melden
+  const loaded = Boolean(data);
+  useEffect(() => {
+    if (!loaded || !('ontouchstart' in window)) return;
+    try { if (localStorage.getItem('bk-swipe-hint')) return; } catch { return; }
+    let io = null;
+    const t = setTimeout(() => {
+      const r = document.querySelector('.row.swipe');
+      if (!r || typeof IntersectionObserver === 'undefined') return;
+      // pas laten zien als de rij echt goed in beeld is
+      io = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return;
+        io.disconnect();
+        r.classList.add('swipe-hint');
+        r.addEventListener('animationend', () => r.classList.remove('swipe-hint'), { once: true });
+        try { localStorage.setItem('bk-swipe-hint', '1'); } catch {}
+      }, { threshold: 1, rootMargin: '-60px 0px -110px 0px' });
+      io.observe(r);
+    }, 400);
+    return () => { clearTimeout(t); io?.disconnect(); };
+  }, [loaded]);
   useEffect(() => {
     const fromHash = () => {
       const [h, w] = location.hash.slice(1).split('-');
@@ -99,7 +121,11 @@ export default function Agenda() {
           <h3 className="month">{MONTH[+g.key.slice(5) - 1]} {g.key.slice(0, 4)}</h3>
           <div className="list">{g.items.map((e) => <EventRow key={e.id} e={e} noTag={tab !== 'special'} />)}</div>
         </section>
-      )) : <p className="panel">{back ? 'Hier verschijnen afgelopen keren zodra er lopers aangemeld waren.' : tab === 'samenloop' ? 'Nog geen loopjes gepland. Zin om zondag samen te lopen? Plan de eerste!' : 'Niets gepland in deze categorie.'}</p>}
+      )) : back
+        ? <Empty art="calendar" title="Nog niets terug te kijken">Hier verschijnen afgelopen keren zodra er lopers aangemeld waren.</Empty>
+        : tab === 'samenloop'
+        ? <Empty art="run" title="Nog geen loopjes gepland" action={!plan && <button className="btn btn-gold" onClick={() => { setPlan(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>+ Plan de eerste</button>}>Zin om zondag samen te lopen? Plan een loopje, dan haken clubgenoten aan.</Empty>
+        : <Empty art="calendar" title="Niets gepland">Er staat in deze categorie nog niets in de agenda. Kijk later nog eens.</Empty>}
 
       {!back && tab === 'wedstrijd' && <p className="small muted">Bron: hardloopkalenders van Nederland. Controleer datum en inschrijven altijd bij de organisatie.</p>}
       {!back && tab === 'wedstrijd' && <button className="btn btn-line" onClick={() => setOpen(!open)}>+ Mis je een wedstrijd? Stel hem voor</button>}

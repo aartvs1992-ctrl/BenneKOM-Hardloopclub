@@ -38,7 +38,7 @@ export default function EventPage() {
     <>
       <ErrorNote />
       {/* Grote foto van rand tot rand, met de titel erop; beweegt bij scrollen langzamer mee (parallax) */}
-      <EventHero img={dt.image || HERO_FALLBACK[e.type] || '/club/de-hele-groep.jpg'}>
+      <EventHero id={e.id} img={dt.image || HERO_FALLBACK[e.type] || '/club/de-hele-groep.jpg'}>
         <span><span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span><span className="eyebrow">{rel(e.date)}</span></span>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
         <h1>{e.title}</h1>
@@ -409,8 +409,39 @@ function Deadline({ iso }) {
 
 const HERO_FALLBACK = { samenloop: '/club/groep-lacht.jpg', wedstrijd: '/club/klaar-voor-de-start.jpg', training: '/club/groep-in-de-laan.jpg', challenge: '/club/challenge-start.jpg' };
 
-function EventHero({ img, children }) {
+function EventHero({ id, img, children }) {
   const ref = useRef(null);
+  const box = useRef(null);
+  // Kwam je via een rij in de agenda? Dan groeit de grote foto uit die rij en vliegt het datumblokje naar 'Datum'
+  useEffect(() => {
+    const f = typeof window !== 'undefined' ? window.__bkFrom : null;
+    window.__bkFrom = null;
+    if (!f || f.id !== id || Date.now() - f.at > 1500 || !box.current) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const h = box.current.getBoundingClientRect();
+    const r = f.row;
+    const inset = `inset(${Math.max(0, r.top - h.top)}px ${Math.max(0, h.right - r.right)}px ${Math.max(0, h.bottom - r.bottom)}px ${Math.max(0, r.left - h.left)}px round 14px)`;
+    const ease = 'cubic-bezier(.2,.85,.25,1)';
+    box.current.animate([{ clipPath: inset }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 460, easing: ease });
+    box.current.querySelector('.ev-hero-txt')?.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 160, easing: ease, fill: 'backwards' });
+    const target = document.querySelector('.readout > div');
+    if (f.date && f.dateHtml && target) {
+      const holder = document.createElement('div');
+      holder.innerHTML = f.dateHtml;
+      const el = holder.firstElementChild;
+      el.classList.add('date-fly');
+      const t = target.getBoundingClientRect();
+      Object.assign(el.style, { left: f.date.left + 'px', top: f.date.top + 'px', width: f.date.width + 'px', height: f.date.height + 'px' });
+      document.body.appendChild(el);
+      const dx = t.left - f.date.left, dy = t.top - f.date.top;
+      el.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.8)`, opacity: 1, offset: 0.75 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.8)`, opacity: 0 },
+      ], { duration: 560, easing: ease, fill: 'forwards' }).finished.finally(() => el.remove());
+      target.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 600 });
+    }
+  }, [id]);
   useEffect(() => {
     let raf = 0;
     const on = () => {
@@ -427,7 +458,7 @@ function EventHero({ img, children }) {
     return () => { window.removeEventListener('scroll', on); if (raf) cancelAnimationFrame(raf); };
   }, []);
   return (
-    <div className="ev-hero">
+    <div className="ev-hero" ref={box}>
       <div className="ev-hero-img" ref={ref}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={thumb(img, 1200)} alt="" fetchPriority="high" />

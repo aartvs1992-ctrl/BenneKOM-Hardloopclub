@@ -1,4 +1,5 @@
 'use client';
+import Empty from '@/components/Empty';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '@/components/AppProvider';
 import { Loading, PhotoHeader } from '@/components/ui';
@@ -10,6 +11,7 @@ import VideoFrame from '@/components/VideoFrame';
 import FadeImg from '@/components/FadeImg';
 import PhotoTags from '@/components/PhotoTags';
 import Icon from '@/components/Icon';
+import PhotoPeek from '@/components/PhotoPeek';
 
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 const dayLabel = (iso) => { const d = new Date(iso + 'T12:00:00Z'); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
@@ -109,7 +111,9 @@ export default function Fotos() {
   const [filter, setFilter] = useState('all');
   const [progress, setProgress] = useState(null);
   const input = useRef(null);
-  const from = useRef(null); // plek van het fotootje waar je op tikte: de grote foto groeit daaruit
+  const from = useRef(null);
+  const [peek, setPeek] = useState(null); // lang ingedrukte foto (id)
+  const press = useRef({}); // plek van het fotootje waar je op tikte: de grote foto groeit daaruit
   // Via de racedag-kaart: /fotos?album=Zevenheuvelenloop&datum=2026-11-15 vult de wedstrijd alvast in
   const [preset, setPreset] = useState(null);
   useEffect(() => {
@@ -274,7 +278,19 @@ export default function Fotos() {
       {shown.length ? (
         <div className="wall">
           {shown.map((p, i) => (
-            <button key={p.id} className="wall-item" data-id={p.id} onClick={(e) => { from.current = e.currentTarget.querySelector('img'); setOpen(i); }} aria-label={p.caption || 'Foto van ' + p.name}>
+            <button key={p.id} className="wall-item" data-id={p.id}
+              onClick={(e) => { if (press.current.fired) { press.current.fired = false; return; } from.current = e.currentTarget.querySelector('img'); setOpen(i); }}
+              onTouchStart={(e) => {
+                const el = e.currentTarget, t = e.touches[0];
+                clearTimeout(press.current.timer);
+                press.current = { x: t.clientX, y: t.clientY, fired: false, el };
+                el.classList.add('pressing');
+                press.current.timer = setTimeout(() => { press.current.fired = true; el.classList.remove('pressing'); setPeek(p.id); }, 480);
+              }}
+              onTouchMove={(e) => { const t = e.touches[0], s = press.current; if (Math.hypot(t.clientX - s.x, t.clientY - s.y) > 10) { clearTimeout(s.timer); s.el?.classList.remove('pressing'); } }}
+              onTouchEnd={(e) => { clearTimeout(press.current.timer); press.current.el?.classList.remove('pressing'); if (press.current.fired) e.preventDefault(); }}
+              onTouchCancel={() => { clearTimeout(press.current.timer); press.current.el?.classList.remove('pressing'); }}
+              onContextMenu={(e) => { e.preventDefault(); setPeek(p.id); }} aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <FadeImg src={p.url} width={640} priority={i < 6} alt={p.caption || p.alt || ''} style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined} />
               {p.video && <VideoFrame src={p.video} />}
@@ -284,10 +300,16 @@ export default function Fotos() {
           ))}
         </div>
       ) : (
-        <div className="panel empty">
-          <h3>Nog geen foto&apos;s</h3>
-          <p className="muted">Plaats de eerste foto van BenneKOM. Na de dinsdagtraining is een groepsfoto altijd goed.</p>
-        </div>
+        <Empty art="photos" title="Nog geen foto's" action={<button className="btn btn-gold" onClick={() => input.current?.click()}><Icon name="camera" /> Plaats een foto</button>}>
+          Plaats de eerste foto van BenneKOM. Na de dinsdagtraining is een groepsfoto altijd goed.
+        </Empty>
+      )}
+
+      {peek && shown.find((x) => x.id === peek) && (
+        <PhotoPeek p={shown.find((x) => x.id === peek)} toast={toast}
+          onClose={() => setPeek(null)}
+          onOpen={() => { const i = shown.findIndex((x) => x.id === peek); setPeek(null); from.current = document.querySelector(`.wall-item[data-id="${CSS.escape(String(peek))}"] img`); setOpen(i); }}
+          onLike={(x) => call('like', { id: x.id, on: !x.liked })} />
       )}
 
       {open >= 0 && shown[open] && (

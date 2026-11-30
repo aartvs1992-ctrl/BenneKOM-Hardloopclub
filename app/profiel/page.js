@@ -1,4 +1,6 @@
 'use client';
+import Empty from '@/components/Empty';
+import Ring from '@/components/Ring';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/components/AppProvider';
@@ -135,11 +137,13 @@ export default function Profiel() {
         </>
       )}
       {prof && filled < 6 && (
-        <div className="note profile-progress">
-          <b>Maak je profiel af en verdien de badge Gezicht van de Club</b>
-          <span className="small">Een profielfoto en de vijf vragen hieronder. Dan herkennen clubgenoten je bij de training.</span>
-          <span className="progress" aria-hidden="true"><span style={{ width: (filled / 6) * 100 + "%" }} /></span>
-          <span className="small muted">{filled} van 6 ingevuld · nog {6 - filled} te gaan{tab !== 'over' && <> · <button className="link small" onClick={() => setTab('over')}>Vul aan ›</button></>}</span>
+        <div className="note profile-progress has-ring">
+          <Ring value={filled / 6} size={58} stroke={5} label={`${filled} van 6 ingevuld`}><b className="num">{filled}/6</b></Ring>
+          <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <b>Maak je profiel af en verdien de badge Gezicht van de Club</b>
+            <span className="small">Een profielfoto en de vijf vragen hieronder. Dan herkennen clubgenoten je bij de training.</span>
+            <span className="small muted">Nog {6 - filled} te gaan{tab !== 'over' && <> · <button className="link small" onClick={() => setTab('over')}>Vul aan ›</button></>}</span>
+          </span>
         </div>
       )}
 
@@ -251,9 +255,8 @@ function NoPhotos() {
   const { photos } = usePhotos();
   if ((photos || []).some((p) => (p.tags || []).some((t) => t.me))) return null;
   return (
-    <div className="panel prof-empty">
-      <p className="muted" style={{ margin: 0 }}>Nog geen foto&apos;s waar je op staat.</p>
-      <Link className="link" href="/fotos">Naar de foto&apos;s: tik op een foto en kies &quot;Ik sta erop&quot; ›</Link>
-    </div>
+    <Empty art="photos" title="Nog niet getagd" action={<Link className="btn btn-line" href="/fotos">Naar de foto&apos;s</Link>}>
+      Sta je op een foto? Open hem en kies &quot;Ik sta erop&quot;, dan verschijnt hij hier.
+    </Empty>
   );
 }

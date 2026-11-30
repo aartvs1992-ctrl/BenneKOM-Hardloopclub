@@ -44,14 +44,67 @@ export function useReady() {
   return Boolean(data && local);
 }
 
+// Gezichtjes van wie er gaan, over elkaar heen; een nieuw gezicht (jij na aanmelden) springt erbij
+export function FaceStack({ list, max = 4, size = 26 }) {
+  const ready = useRef(false);
+  useEffect(() => { const t = setTimeout(() => { ready.current = true; }, 400); return () => clearTimeout(t); }, []);
+  if (!list?.length) return null;
+  const shown = [...list].sort((a, b) => Number(Boolean(b.me)) - Number(Boolean(a.me))).slice(0, max);
+  return (
+    <span className="fstack" aria-label={list.length + (list.length === 1 ? ' loper' : ' lopers')}>
+      {shown.map((p, i) => <StackFace key={(p.me ? 'me:' : '') + (p.bh || p.name || i)} p={p} size={size} isNew={ready.current} />)}
+      {list.length > max && <span className="fstack-more" style={{ height: size, minWidth: size }}>+{list.length - max}</span>}
+    </span>
+  );
+}
+function StackFace({ p, size, isNew }) {
+  const [fresh] = useState(isNew);
+  return <span className={'fstack-face' + (p.me ? ' me' : '') + (fresh ? ' pop' : '')}><Avatar name={p.name} src={p.avatar} size={size} /></span>;
+}
+
+// Waar je vandaan tikte, zodat de evenementpagina daaruit kan openen
+function rememberFrom(ev, id) {
+  const row = ev.currentTarget;
+  const date = row.querySelector('.date');
+  window.__bkFrom = { id, at: Date.now(), row: row.getBoundingClientRect(), date: date?.getBoundingClientRect(), dateHtml: date?.outerHTML };
+}
+
 export function EventRow({ e, noTag }) {
-  const { data } = useApp();
+  const { data, act, local } = useApp();
   const p = dparts(e.date);
   const going = Boolean(data?.mine?.[e.id]);
   const n = data?.counts?.[e.id] || 0;
   const rides = (data?.rides?.[e.id] || []).length;
+  const faces = !e.past ? data?.names?.[e.id] : null;
+  // Naar links vegen = aanmelden (of afmelden) zonder de pagina te openen
+  const canSwipe = !e.past && (e.type === 'training' || e.type === 'samenloop') && act && local;
+  const [dx, setDx] = useState(0);
+  const sw = useRef({});
+  const W = 104;
+  const onStart = (ev) => { const t = ev.touches[0]; sw.current = { x: t.clientX, y: t.clientY, axis: null, moved: false }; };
+  const onMove = (ev) => {
+    const s = sw.current, t = ev.touches[0];
+    const mx = t.clientX - s.x, my = t.clientY - s.y;
+    if (!s.axis && Math.hypot(mx, my) > 8) s.axis = Math.abs(mx) > Math.abs(my) * 1.2 ? 'x' : 'y';
+    if (s.axis !== 'x') return;
+    s.moved = true;
+    const v = Math.min(0, mx);
+    setDx(v < -W ? -W - (-v - W) * 0.3 : v); // voorbij de knop gaat het zwaarder
+  };
+  const onEnd = () => {
+    const s = sw.current;
+    if (s.axis === 'x' && dx <= -W * 0.85) {
+      if (!going && !local.name) { location.href = '/profiel?terug=1'; return; }
+      act('participate', { eventId: e.id, on: !going }, going ? 'Afgemeld' : 'Je staat op de lijst. Tot dan!');
+      if (!going) window.dispatchEvent(new CustomEvent('bk-joined', { detail: e.id }));
+    }
+    setDx(0);
+  };
   return (
-    <Link className={'row' + (e.featured && !e.past ? ' featured' : '')} href={'/event/' + e.id}>
+    <Link className={'row' + (e.featured && !e.past ? ' featured' : '') + (canSwipe ? ' swipe' : '') + (dx ? ' swiping' : '')} href={'/event/' + e.id}
+      style={dx ? { transform: `translateX(${dx}px)` } : undefined}
+      onClick={(ev) => { if (sw.current.moved) { ev.preventDefault(); sw.current.moved = false; return; } rememberFrom(ev, e.id); }}
+      {...(canSwipe ? { onTouchStart: onStart, onTouchMove: onMove, onTouchEnd: onEnd, onTouchCancel: () => setDx(0) } : {})}>
       <span className="date"><span className="d">{p.d}</span><span className="m">{p.w} {p.m}</span></span>
       <span style={{ minWidth: 0 }}>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
@@ -67,7 +120,8 @@ export function EventRow({ e, noTag }) {
           {rides > 0 && !e.past ? ` · ${rides} ${rides === 1 ? 'rit' : 'ritten'}` : null}
         </span>
       </span>
-      <span className="chev">›</span>
+      <span className="row-end">{faces?.length ? <FaceStack list={faces} /> : null}<span className="chev">›</span></span>
+      {canSwipe && <span className={'swipe-act' + (going ? ' off' : '') + (dx <= -W * 0.85 ? ' ready' : '')} aria-hidden="true"><Icon name={going ? 'flag' : 'check'} />{going ? 'Afmelden' : 'Ik ben erbij'}</span>}
     </Link>
   );
 }

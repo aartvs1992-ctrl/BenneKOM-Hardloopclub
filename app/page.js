@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useApp } from '@/components/AppProvider';
-import { EventRow, Loading, ErrorNote, useReady, AttendButton, AttendWithCheckin, Avatar, People } from '@/components/ui';
+import { EventRow, FaceStack, Loading, ErrorNote, useReady, AttendButton, AttendWithCheckin, Avatar, People } from '@/components/ui';
 import { dparts, rel } from '@/lib/content';
 import { CLUB, CLUB_PHOTOS } from '@/lib/club';
 import { usePhotos } from '@/lib/usePhotos';
@@ -12,6 +12,7 @@ import { thumb } from '@/lib/img';
 import VideoFrame from '@/components/VideoFrame';
 import FadeImg from '@/components/FadeImg';
 import Icon from '@/components/Icon';
+import Weather from '@/components/Weather';
 
 export default function Home() {
   const { data, local } = useApp();
@@ -100,6 +101,7 @@ function NextTraining({ e, img }) {
         <h1>{special ? e.title : `${p.W} ${p.d} ${p.m}`}</h1>
       </Link>
       <div className="meta">{special && <span>{p.W} {p.d} {p.m}</span>}<span className="num">{e.time}</span><span>{e.place}</span></div>
+      <Weather date={e.date} time={e.time} />
       {special && e.description && <p className="small" style={{ margin: 0, opacity: .9 }}>{e.description}</p>}
       {special && <Link className="hero-wo" href={'/event/' + e.id}>Meer info ›</Link>}
       {promo && (
@@ -115,7 +117,7 @@ function NextTraining({ e, img }) {
       {n > 0 ? (
         <Link className="count" href={'/event/' + e.id} style={{ color: 'inherit', textDecoration: 'none' }} aria-label={`Bekijk wie er komen (${n})`}>
           <span className="n num">{n}</span><span>{n === 1 ? 'loper komt' : 'lopers komen'} ›</span>
-          <span className="stack">{(data.names[e.id] || []).slice(0, 7).map((p, i) => <Avatar key={i} name={p.name} src={p.avatar} size={30} />)}</span>
+          <FaceStack list={data.names[e.id] || []} max={6} size={30} />
         </Link>
       ) : <div className="count"><span>Wees de eerste die zich aanmeldt</span></div>}
       <div className="btn-row">
