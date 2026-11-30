@@ -3,6 +3,7 @@ import { after } from 'next/server';
 import { all, find, insert, update, upsert, remove, claimSinglet } from '@/lib/db';
 import { SINGLET, SHIRTS, SHIRT_ROUND } from '@/lib/content';
 import { buildState } from '@/lib/state';
+import { feedDirty } from '@/lib/feed';
 import { PACK_HEADER } from '@/lib/pack';
 import { withTrainings } from '@/lib/club';
 import { sendPush as pushNow } from '@/lib/push';
@@ -273,6 +274,7 @@ export async function POST(req) {
       default:
         return bad('Onbekende actie.');
     }
+    if (['setPr', 'deletePr', 'prsVisible', 'setRace', 'deleteRace'].includes(b.action)) feedDirty();
     return Response.json(await buildState(device, { packed: req.headers.get(PACK_HEADER) === '1' }));
   } catch (e) {
     if (/events_type_check|violates check/.test(String(e.message))) return bad('Samen lopen is nog niet ingesteld: draai updates.sql in Supabase.', 500);

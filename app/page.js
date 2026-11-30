@@ -13,6 +13,7 @@ import VideoFrame from '@/components/VideoFrame';
 import FadeImg from '@/components/FadeImg';
 import Icon from '@/components/Icon';
 import Weather from '@/components/Weather';
+import Feed from '@/components/Feed';
 
 export default function Home() {
   const { data, local } = useApp();
@@ -52,6 +53,13 @@ export default function Home() {
         <section className="section">
           <div className="section-head"><h2>Komt eraan</h2><Link className="link" href="/agenda">Hele agenda ›</Link></div>
           <div className="list">{upcoming.map((e) => <EventRow key={e.id} e={e} />)}</div>
+        </section>
+      )}
+
+      {data.me && (
+        <section className="section">
+          <div className="section-head"><h2>Van de club</h2><Link className="link" href="/feed">Clubfeed ›</Link></div>
+          <Feed limit={3} compact />
         </section>
       )}
 

@@ -1,4 +1,5 @@
 // Fotowall: lijst ophalen (GET) en foto plaatsen / duimpje / verwijderen (POST)
+import { feedDirty } from '@/lib/feed';
 import { all, insert, upsert, remove, putFile, deleteFile, signedUpload } from '@/lib/db';
 import { listPhotos } from '@/lib/photos';
 import { profileMap } from '@/lib/profiles';
@@ -29,6 +30,7 @@ export async function POST(req) {
   const device = clean(b.device, 64);
   if (!device) return bad('Apparaat onbekend. Herlaad de app.');
 
+  feedDirty();
   try {
     switch (b.action) {
       // Stap 1 voor een video: een eenmalige upload-link; de browser stuurt het filmpje rechtstreeks naar de opslag

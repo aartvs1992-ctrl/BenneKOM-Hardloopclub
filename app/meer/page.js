@@ -15,6 +15,7 @@ const GROUPS = [
     ['/meldingen', 'Meldingen', 'Pushmeldingen instellen', 'bell', '#E0533D'],
   ]],
   ['Club', [
+    ['/feed', 'Clubfeed', 'PR\'s, uitslagen en badges van clubgenoten', 'clap', '#E2B74A'],
     ['/leden', 'Clubgenoten', 'Bekijk profielen, antwoorden en badges van andere lopers', 'users', '#7B5BD6'],
     ['/nieuws', 'Nieuws & media', 'Van de club en BenneKOM in de media', 'news', '#5A6B85'],
     ['/partners', 'Partners', 'Korting bij Runners World Ede, Fitsynergy en Thrive', 'tag', '#D9822B'],
