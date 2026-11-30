@@ -753,7 +753,6 @@ a.media-item:hover{border-color:var(--gold)}
 .cs-races summary{cursor:pointer;font-weight:600;color:var(--gold-ink,#8a6a12);list-style:none}
 .cs-races summary::-webkit-details-marker{display:none}
 .cs-races[open] summary{margin-bottom:8px}
-.video-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .2s}
 .ptags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .ptags-lbl{font-size:12px;opacity:.75}
 .ptag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:rgba(255,255,255,.12);color:inherit;padding:3px 10px 3px 3px;font-size:13px;border:0}

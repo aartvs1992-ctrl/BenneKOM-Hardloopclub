@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePhotos } from '@/lib/usePhotos';
 import { thumb } from '@/lib/img';
-import VideoFrame from './VideoFrame';
 import FadeImg from './FadeImg';
 
 export default function TaggedPhotos({ me, h, title }) {
@@ -18,7 +17,6 @@ export default function TaggedPhotos({ me, h, title }) {
           <Link key={p.id} href={'/fotos?foto=' + p.id + '&op=' + (me ? 'ik' : h)} aria-label={p.caption || 'Foto van ' + p.name}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <FadeImg src={p.url} width={384} />
-            {p.video && <VideoFrame src={p.video} />}
             {p.video && <span className="play-badge">▶</span>}
           </Link>
         ))}

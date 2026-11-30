@@ -9,7 +9,6 @@ import InstallBanner from '@/components/InstallBanner';
 import { workoutFor } from '@/lib/workouts';
 import { PROMO, WRAPPED } from '@/lib/content';
 import { thumb } from '@/lib/img';
-import VideoFrame from '@/components/VideoFrame';
 import FadeImg from '@/components/FadeImg';
 import Icon from '@/components/Icon';
 import Weather from '@/components/Weather';
@@ -69,7 +68,6 @@ export default function Home() {
             <Link key={p.id} href="/fotos" aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <FadeImg src={p.url} width={384} priority={i < 3} />
-              {p.video && <VideoFrame src={p.video} />}
               <span className="by">{p.name}</span>
             </Link>
           ))}

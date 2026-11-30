@@ -7,7 +7,6 @@ import { usePhotos, shrink } from '@/lib/usePhotos';
 import { CLUB_PHOTOS, CLUB_VIDEOS, clubAlbum, todayISO } from '@/lib/club';
 import { MON } from '@/lib/content';
 import { thumb } from '@/lib/img';
-import VideoFrame from '@/components/VideoFrame';
 import FadeImg from '@/components/FadeImg';
 import PhotoTags from '@/components/PhotoTags';
 import Icon from '@/components/Icon';
@@ -293,7 +292,6 @@ export default function Fotos() {
               onContextMenu={(e) => { e.preventDefault(); setPeek(p.id); }} aria-label={p.caption || 'Foto van ' + p.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <FadeImg src={p.url} width={640} priority={i < 6} alt={p.caption || p.alt || ''} style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined} />
-              {p.video && <VideoFrame src={p.video} />}
               {p.video && <span className="play-badge">▶ {secs(p.duration)}</span>}
               {p.likes > 0 && <span className="wall-likes"><Icon name="thumb" /> {p.likes}</span>}
             </button>
@@ -421,7 +419,8 @@ function VideoView({ p, onSwipe, onDown }) {
     <div className="zoom-box video-box"
       onTouchStart={(e) => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
       onTouchEnd={(e) => { const s = start.current; if (!s) return; const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y; if (Math.abs(dx) > 80 && Math.abs(dx) > 2 * Math.abs(dy)) onSwipe(dx > 0 ? 'prev' : 'next'); else if (dy > 120 && dy > 2 * Math.abs(dx)) onDown?.(); }}>
-      <video key={p.id} src={p.video} poster={p.url} controls playsInline autoPlay preload="metadata" />
+      {/* Pas laden als je op afspelen tikt: video's zijn groot en tellen zwaar mee in het dataverbruik */}
+      <video key={p.id} src={p.video} poster={thumb(p.url, 1200)} controls playsInline preload="none" />
     </div>
   );
 }
