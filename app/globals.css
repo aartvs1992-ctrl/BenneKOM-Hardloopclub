@@ -1120,3 +1120,20 @@ textarea.input{font-family:inherit}
 .tn-x{border:0;background:var(--soft);color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
 .tn-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--soft);text-decoration:none;color:inherit}
 .tn-item.match{background:color-mix(in srgb,var(--gold) 14%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--gold)}
+/* Kaartjes met wedstrijdfoto */
+.ticket{overflow:hidden;border-left:0;padding-top:0}
+.ticket-photo{position:relative;margin:0 -16px 6px;aspect-ratio:16/7;background:var(--navy);overflow:hidden}
+.ticket-photo .fimg,.ticket-photo .fimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ticket-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,30,62,.05) 30%,rgba(7,30,62,.75) 100%);pointer-events:none}
+.ticket-photo .ticket-kind{position:absolute;left:12px;top:12px;z-index:1;padding:4px 10px;border-radius:999px;background:var(--gold);color:#071E3E;font-weight:700}
+.ticket.want .ticket-photo .ticket-kind{background:#2F6FD6;color:#fff}
+.ticket-photo .ticket-price{position:absolute;right:14px;bottom:10px;z-index:1;color:#F4F1E6;font-size:28px;text-shadow:0 2px 10px rgba(7,30,62,.5)}
+.ticket-photo .ticket-match{position:absolute;left:12px;bottom:12px;z-index:1}
+/* Kaartjes: grote foto bovenaan die rustig wisselt tussen twee BenneKOM'ers op de Zevenheuvelenloop */
+.tk-hero{min-height:min(92vw,380px)}
+.tk-hero .tk-slide{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+.tk-hero .tk-slide.b{opacity:0;animation:tk-swap 14s ease-in-out infinite}
+.tk-hero::before{z-index:1}
+.tk-hero h1,.tk-hero p{z-index:2}
+@keyframes tk-swap{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.tk-hero .tk-slide.b{animation:none}}

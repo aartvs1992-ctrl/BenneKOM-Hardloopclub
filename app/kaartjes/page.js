@@ -6,6 +6,25 @@ import { Loading, Avatar, MemberSheet } from '@/components/ui';
 import { MON, euro } from '@/lib/content';
 import Icon from '@/components/Icon';
 import Empty from '@/components/Empty';
+import FadeImg from '@/components/FadeImg';
+import { usePhotos } from '@/lib/usePhotos';
+
+// Foto bij een kaartje: een eigen foto van leden uit het album van die wedstrijd, anders een vaste wedstrijdfoto van de club
+const RACE_PHOTOS = ['race-rein', 'race-rob', 'klaar-voor-de-start', 'start-runners-world', 'door-de-boog', 'binnenkomst-onder-de-boog', 'finish-felicitaties', 'juichen',
+  'supporters-bij-de-boog', 'vuist-omhoog', 'vol-focus', 'voorop-lopen', 'groep-met-tempo', 'verhaal-aart-wedstrijd'].map((n) => `/club/${n}.jpg`);
+// Waar het gezicht zit, zodat de uitsnede op een smal kaartje goed valt
+const FOCUS = { '/club/race-rob.jpg': 'center 0%', '/club/race-rein.jpg': 'center 34%' };
+const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function raceImage(t, photos) {
+  const k = norm(t.title);
+  const own = (photos || []).find((p) => !p.video && p.album && k && (norm(p.album).includes(k) || k.includes(norm(p.album))));
+  if (own) return own.url;
+  // eigen clubfoto's van een bepaalde wedstrijd
+  if (k.includes('zevenheuvel')) return t.id.charCodeAt(0) % 2 ? '/club/race-rob.jpg' : '/club/race-rein.jpg';
+  let h = 0;
+  for (const c of k || t.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return RACE_PHOTOS[h % RACE_PHOTOS.length];
+}
 
 const DAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 const dLabel = (iso) => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00Z'); return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
@@ -21,6 +40,7 @@ const EMPTY = { kind: 'offer', eventId: '', title: '', date: '', distance: '', p
 
 export default function Kaartjes() {
   const { data, local, act } = useApp();
+  const { photos } = usePhotos();
   const [tab, setTab] = useState('offer');
   const [form, setForm] = useState(null); // open formulier
   const [busy, setBusy] = useState(false);
@@ -67,8 +87,13 @@ export default function Kaartjes() {
 
   return (
     <>
-      <h1>Kaartjes</h1>
-      <p className="muted" style={{ marginTop: -6 }}>Kun je niet lopen? Bied je startbewijs aan. Wedstrijd uitverkocht? Laat weten dat je er een zoekt.</p>
+      {/* Bovenaan: BenneKOM'ers op de Zevenheuvelenloop, rustig wisselend */}
+      <header className="photo-header tk-hero">
+        <span className="tk-slide" style={{ backgroundImage: 'url("/club/race-rein.jpg")', backgroundPosition: 'center 30%' }} aria-hidden="true" />
+        <span className="tk-slide b" style={{ backgroundImage: 'url("/club/race-rob.jpg")', backgroundPosition: 'center 18%' }} aria-hidden="true" />
+        <h1>Kaartjes</h1>
+        <p>Kun je niet lopen? Bied je startbewijs aan. Wedstrijd uitverkocht? Laat weten dat je er een zoekt.</p>
+      </header>
       {race && <p className="note">Alleen voor <b>{raceTitle || 'deze wedstrijd'}</b>. <button className="link" onClick={() => setRace('')}>Alle wedstrijden ›</button></p>}
 
       <div className="btn-row">
@@ -85,10 +110,11 @@ export default function Kaartjes() {
         <div className="tickets">
           {list.map((t) => (
             <article key={t.id} className={'panel ticket' + (t.kind === 'offer' ? ' offer' : ' want') + (isMatch(t) ? ' match' : '')}>
-              {isMatch(t) && <span className="ticket-match"><Icon name="sparkle" /> {t.kind === 'offer' ? 'Jij zocht deze!' : 'Jij biedt deze aan!'}</span>}
-              <div className="ticket-top">
+              <div className="ticket-photo">
+                <FadeImg src={raceImage(t, photos)} width={640} alt="" style={{ objectPosition: FOCUS[raceImage(t, photos)] || "center 35%" }} />
                 <span className="ticket-kind">{t.kind === 'offer' ? 'Aangeboden' : 'Gezocht'}</span>
                 {t.price != null && <span className="ticket-price num">{t.price === 0 ? 'Gratis' : euro(t.price)}</span>}
+                {isMatch(t) && <span className="ticket-match"><Icon name="sparkle" /> {t.kind === 'offer' ? 'Jij zocht deze!' : 'Jij biedt deze aan!'}</span>}
               </div>
               <h3 className="ticket-title">{t.eventId ? <Link href={'/event/' + t.eventId}>{t.title}</Link> : t.title}</h3>
               <p className="small muted" style={{ margin: 0 }}>{[dLabel(t.date), t.distance].filter(Boolean).join(' · ') || 'Datum onbekend'}</p>
