@@ -13,7 +13,7 @@ import { usePhotos } from '@/lib/usePhotos';
 const RACE_PHOTOS = ['race-rein', 'race-rob', 'klaar-voor-de-start', 'start-runners-world', 'door-de-boog', 'binnenkomst-onder-de-boog', 'finish-felicitaties', 'juichen',
   'supporters-bij-de-boog', 'vuist-omhoog', 'vol-focus', 'voorop-lopen', 'groep-met-tempo', 'verhaal-aart-wedstrijd'].map((n) => `/club/${n}.jpg`);
 // Waar het gezicht zit, zodat de uitsnede op een smal kaartje goed valt
-const FOCUS = { '/club/race-rob.jpg': 'center 0%', '/club/race-rein.jpg': 'center 34%' };
+const FOCUS = { '/club/race-rob.jpg': 'center top', '/club/race-rein.jpg': 'center 34%' };
 const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function raceImage(t, photos) {
   const k = norm(t.title);
@@ -91,7 +91,7 @@ export default function Kaartjes() {
       {/* Bovenaan: BenneKOM'ers op de Zevenheuvelenloop, rustig wisselend */}
       <header className="photo-header tk-hero">
         <span className="tk-slide" style={{ backgroundImage: 'url("/club/race-rein.jpg")', backgroundPosition: 'center 30%' }} aria-hidden="true" />
-        <span className="tk-slide b" style={{ backgroundImage: 'url("/club/race-rob.jpg")', backgroundPosition: 'center 18%' }} aria-hidden="true" />
+        <span className="tk-slide b" style={{ backgroundImage: 'url("/club/race-rob.jpg")', backgroundPosition: 'center top' }} aria-hidden="true" />
         <h1>Kaartjes</h1>
         <p>Kun je niet lopen? Bied je startbewijs aan. Wedstrijd uitverkocht? Laat weten dat je er een zoekt.</p>
       </header>
