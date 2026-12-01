@@ -39,6 +39,23 @@ export default function Profiel() {
   const input = useRef(null);
 
   useEffect(() => { setBack(new URLSearchParams(location.search).has('terug')); }, []);
+  // Via het kaartje op Home (?foto=1): meteen naar de foto, en na het bijsnijden vanzelf opslaan
+  const [fromCard, setFromCard] = useState(false);
+  const form = useRef(null);
+  const autoSave = useRef(false);
+  useEffect(() => { setFromCard(new URLSearchParams(location.search).has('foto')); }, []);
+  useEffect(() => {
+    if (!fromCard || !prof) return;
+    const t = setTimeout(() => {
+      const el = document.querySelector('.avatar-pick');
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el?.classList.add('pick-me');
+    }, 300);
+    return () => clearTimeout(t);
+  }, [fromCard, prof]);
+  useEffect(() => {
+    if (autoSave.current && photo) { autoSave.current = false; form.current?.requestSubmit(); }
+  }, [photo]);
   useEffect(() => {
     if (!local?.device) return;
     fetch('/api/profile?device=' + encodeURIComponent(local.device), { cache: 'no-store' })
@@ -76,7 +93,7 @@ export default function Profiel() {
       updateLocal({ name: j.profile.name });
       await refresh();
       reloadBadges(local?.device);
-      toast(prof ? 'Profiel bijgewerkt' : 'Welkom bij BenneKOM, ' + j.profile.first_name + '! De kortingscodes staan voor je klaar.');
+      toast(prof && fromCard && photo ? 'Top, je foto staat erop! Clubgenoten herkennen je nu bij de training.' : prof ? 'Profiel bijgewerkt' : 'Welkom bij BenneKOM, ' + j.profile.first_name + '! De kortingscodes staan voor je klaar.');
       if (back) history.back();
     } catch (err) { toast(err.message); }
     finally { setBusy(false); }
@@ -169,11 +186,11 @@ export default function Profiel() {
 
       {cropFile && (
         <section className="panel">
-          <AvatarCropper file={cropFile} onCancel={() => setCropFile(null)} onDone={(d) => { setPhoto(d); setRemovePhoto(false); setCropFile(null); }} />
+          <AvatarCropper file={cropFile} onCancel={() => setCropFile(null)} onDone={(d) => { if (fromCard && prof) autoSave.current = true; setPhoto(d); setRemovePhoto(false); setCropFile(null); }} />
         </section>
       )}
 
-      {prof && (tab === 'over' || cropFile) && <form className="panel profile-form" onSubmit={save} hidden={!!cropFile}>
+      {prof && (tab === 'over' || cropFile) && <form ref={form} className="panel profile-form" onSubmit={save} hidden={!!cropFile}>
         <div className="avatar-pick">
           <button type="button" className="avatar-btn" onClick={() => input.current.click()} aria-label="Kies een profielfoto">
             <Avatar name={fullName} src={shown} size={112} />

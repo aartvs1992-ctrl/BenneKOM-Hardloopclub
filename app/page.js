@@ -12,6 +12,7 @@ import { thumb } from '@/lib/img';
 import FadeImg from '@/components/FadeImg';
 import Icon from '@/components/Icon';
 import Weather from '@/components/Weather';
+import PhotoNudge from '@/components/PhotoNudge';
 
 export default function Home() {
   const { data, local } = useApp();
@@ -35,6 +36,8 @@ export default function Home() {
       <ErrorNote />
       <InstallBanner />
       {next && <NextTraining e={next} img={heroImg} />}
+
+      <PhotoNudge />
 
       <KledingNote />
       <WrappedBanner />

@@ -1082,3 +1082,14 @@ h3.month{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top-h,56p
 .empty-art{animation:empty-float 4s ease-in-out infinite}
 @keyframes empty-float{50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion: reduce){.empty-art{animation:none}}
+
+/* Kaartje: profielfoto toevoegen */
+.photo-nudge{display:flex;flex-direction:row;align-items:flex-start;gap:14px;border:1.5px dashed color-mix(in srgb,var(--gold) 70%,transparent);background:color-mix(in srgb,var(--gold) 9%,var(--surface));animation:feed-in .45s cubic-bezier(.2,.9,.3,1) both;transition:opacity .25s ease,transform .25s ease}
+.photo-nudge.out{opacity:0;transform:scale(.96)}
+.pn-ico{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#071E3E;font-size:24px}
+.pn-body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pn-body b{font-family:var(--f-display);font-size:21px;text-transform:uppercase;line-height:1}
+.pn-body .btn-row{margin-top:4px}
+.avatar-pick.pick-me .avatar-btn{animation:pick-me 1.4s ease-in-out 3}
+@keyframes pick-me{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 70%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--gold) 0%,transparent)}}
+@media (prefers-reduced-motion: reduce){.photo-nudge,.avatar-pick.pick-me .avatar-btn{animation:none}}
