@@ -58,7 +58,8 @@ export default function Kaartjes() {
       <Empty art="calendar" title="Alleen voor leden" action={<Link className="btn btn-gold" href="/profiel">Maak je profiel aan</Link>}>Bied een startbewijs aan of zoek er een voor een uitverkochte wedstrijd. Daarvoor heb je een profiel nodig.</Empty>
     </>
   );
-  if (data.tickets === null) return <><h1>Kaartjes</h1><p className="err">De kaartjesmarkt is nog niet klaar: de tabel ontbreekt in de database (supabase/040_kaartjes.sql).</p></>;
+  // tabel nog niet aangemaakt (supabase/040_kaartjes.sql): voor leden gewoon 'binnenkort'
+  if (data.tickets === null) return <><h1>Kaartjes</h1><Empty art="calendar" title="Binnenkort">Hier kun je straks een startbewijs aanbieden of er een zoeken.</Empty></>;
 
   const all = data.tickets || [];
   const raceTitle = race && (races.find((e) => e.id === race)?.title || all.find((t) => t.eventId === race)?.title);

@@ -52,7 +52,7 @@ export default function Meer() {
         <section className="section" key={kop}>
           <h2>{kop}</h2>
           <div className="list">
-            {items.map(([h, t, sub, icon, color]) => {
+            {items.filter(([h]) => h !== '/kaartjes' || (data?.tickets != null)).map(([h, t, sub, icon, color]) => {
               const ext = h.startsWith('http');
               const inner = <>
                 <span className="mi" style={{ background: color }}><Icon name={icon} /></span>
