@@ -75,6 +75,7 @@ export default function EventPage() {
           ? <p className="small" style={{ margin: 0 }}><b>Inschrijven kan niet meer.</b> Heb je al een startbewijs? Meld je hier aan, dan zien clubgenoten dat je meeloopt.</p>
           : <p className="small" style={{ margin: 0 }}><b>Inschrijven kan nog niet.</b> Zodra de inschrijving opengaat, vind je die op de site van de organisatie.</p>)}
         {e.type === 'wedstrijd' && !e.url && <a className="link" href={'https://www.google.com/search?q=' + encodeURIComponent(e.title + ' ' + e.place + ' ' + e.date.slice(0, 4))} target="_blank" rel="noopener noreferrer">Zoek info en inschrijving ›</a>}
+        {e.type === 'wedstrijd' && !e.past && data.tickets && <TicketLine e={e} tickets={data.tickets} />}
         {e.description && !(e.type === 'wedstrijd' && e.about) && <p className={dt.story ? 'lead' : ''} style={{ whiteSpace: 'pre-line' }}>{e.description}</p>}
         {e.type === 'wedstrijd' && e.about && <p className="small muted">Tijden en inschrijving kunnen veranderen: check altijd de site van de organisatie.</p>}
         {!dt.story && e.place && <a className="link" href={'https://www.google.com/maps/search/' + encodeURIComponent(e.place)} target="_blank" rel="noopener noreferrer">Open locatie in Maps ›</a>}
@@ -465,5 +466,21 @@ function EventHero({ id, img, children }) {
       </div>
       <div className="ev-hero-txt">{children}</div>
     </div>
+  );
+}
+
+// Op een wedstrijdpagina: hoeveel kaartjes er worden aangeboden en gezocht, met een link naar de kaartjesmarkt
+function TicketLine({ e, tickets }) {
+  const mine = tickets.filter((t) => t.eventId === e.id);
+  const offer = mine.filter((t) => t.kind === 'offer').length, want = mine.filter((t) => t.kind === 'want').length;
+  const txt = offer || want
+    ? [offer && `${offer} ${offer === 1 ? 'kaartje' : 'kaartjes'} aangeboden`, want && `${want} ${want === 1 ? 'zoeker' : 'zoekers'}`].filter(Boolean).join(' · ')
+    : 'Kaartje over of zoek je er een?';
+  return (
+    <Link className="row mrow ev-tickets" href={'/kaartjes?race=' + encodeURIComponent(e.id)} style={{ borderRadius: 'var(--r)', border: '1px solid var(--line)', background: 'var(--surface)' }}>
+      <span className="mi" style={{ background: '#2F6FD6' }}><Icon name="ticket" /></span>
+      <span style={{ minWidth: 0 }}><span className="t">Kaartjes</span><br /><span className="s">{txt}</span></span>
+      <span className="chev">›</span>
+    </Link>
   );
 }

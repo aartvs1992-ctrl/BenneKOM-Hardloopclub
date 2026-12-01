@@ -1093,3 +1093,23 @@ h3.month{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top-h,56p
 .avatar-pick.pick-me .avatar-btn{animation:pick-me 1.4s ease-in-out 3}
 @keyframes pick-me{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 70%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--gold) 0%,transparent)}}
 @media (prefers-reduced-motion: reduce){.photo-nudge,.avatar-pick.pick-me .avatar-btn{animation:none}}
+
+/* Kaartjesmarkt */
+.tickets{display:flex;flex-direction:column;gap:12px}
+.ticket{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 16px 12px;border-left:4px solid var(--gold);animation:feed-in .4s cubic-bezier(.2,.9,.3,1) both}
+.ticket.want{border-left-color:#2F6FD6}
+.ticket.match{box-shadow:0 0 0 2px var(--gold),0 8px 24px color-mix(in srgb,var(--gold) 25%,transparent)}
+.ticket-match{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--gold);color:#071E3E;font-size:12px;font-weight:800}
+.ticket-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ticket-kind{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ticket-price{font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1;color:var(--gold-ink)}
+.ticket-title{margin:0;font-size:20px;line-height:1.15}
+.ticket-title a{color:inherit;text-decoration:none}
+.ticket-note{margin:2px 0 0;font-size:14px}
+.ticket-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.ticket-who{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.tk-fair{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.tk-fair input{width:20px;height:20px;margin-top:1px;accent-color:var(--gold);flex:none}
+.ev-tickets{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.ev-tickets .mi{flex:none}
+textarea.input{font-family:inherit}

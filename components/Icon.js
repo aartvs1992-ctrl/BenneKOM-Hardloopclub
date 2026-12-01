@@ -2,6 +2,7 @@
 // Gebruik: <Icon name="check" /> — schaalt mee met de tekst en neemt de tekstkleur over.
 const P = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  ticket: <g><path d="M3.5 8.5V6.5a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v2a2.5 2.5 0 0 0 0 5v2a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-2a2.5 2.5 0 0 0 0-5z" /><path d="M15 6v2M15 11v2M15 16v2" /></g>,
   sun: <g><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></g>,
   cloud: <path d="M7 18.5h10a4 4 0 0 0 .6-8 5.5 5.5 0 0 0-10.6 1.4A3.3 3.3 0 0 0 7 18.5z" />,
   cloudsun: <g><path d="M8.5 5.2a3.6 3.6 0 0 1 5.4 2.2M5 9.5H3.5M6.4 4.9l-1-1M11 2.5v1.3" /><path d="M8 20h9a3.6 3.6 0 0 0 .5-7.2 5 5 0 0 0-9.6 1.3A3 3 0 0 0 8 20z" /></g>,

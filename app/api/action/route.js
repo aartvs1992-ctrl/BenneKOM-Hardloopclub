@@ -5,7 +5,7 @@ import { SINGLET, SHIRTS, SHIRT_ROUND } from '@/lib/content';
 import { buildState } from '@/lib/state';
 import { PACK_HEADER } from '@/lib/pack';
 import { withTrainings } from '@/lib/club';
-import { sendPush as pushNow } from '@/lib/push';
+import { sendPush as pushNow, sendPushToDevices } from '@/lib/push';
 
 // Meldingen pas versturen nadat het antwoord terug is, zodat de knop meteen reageert
 const sendPush = (...args) => { after(() => pushNow(...args).catch(() => {})); };
@@ -217,6 +217,49 @@ export async function POST(req) {
         if (!mine.length) break;
         if (mine[0].status !== 'geclaimd') return bad('Je singlet is al overhandigd. Neem contact op met Aart.');
         await remove('singlet_claims', { batch: SINGLET.batch, device_id: device });
+        break;
+      }
+      // Kaartjesmarkt: startbewijs aanbieden of zoeken
+      case 'ticketPost': {
+        if (!prof) return bad('Maak eerst een profiel aan om kaartjes aan te bieden of te zoeken.');
+        const t = b.ticket || {};
+        const kind = t.kind === 'offer' ? 'offer' : t.kind === 'want' ? 'want' : null;
+        if (!kind) return bad('Kies of je een kaartje aanbiedt of zoekt.');
+        const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' });
+        let title = clean(t.title, 80), date = /^\d{4}-\d{2}-\d{2}$/.test(t.date || '') ? t.date : null, eventId = null;
+        if (t.eventId) {
+          const ev = (await all('events')).find((e) => e.id === clean(t.eventId, 80) && e.type === 'wedstrijd');
+          if (!ev) return bad('Deze wedstrijd staat niet (meer) in de agenda.');
+          eventId = ev.id; title = ev.title; date = ev.date;
+        }
+        if (!title) return bad('Vul de naam van de wedstrijd in.');
+        if (date && date < today) return bad('Deze wedstrijd is al geweest.');
+        let price = null;
+        if (kind === 'offer' && String(t.price ?? '').trim() !== '') {
+          price = Math.round(parseFloat(String(t.price).replace(',', '.')) * 100) / 100;
+          if (!(price >= 0 && price <= 500)) return bad('Vul een prijs in tussen 0 en 500 euro.');
+        }
+        if (kind === 'offer' && !t.fair) return bad('Bevestig dat je niet meer vraagt dan je zelf betaalde.');
+        const row = { device_id: device, kind, event_id: eventId, title, race_date: date, distance: clean(t.distance, 40), price, note: clean(t.note, 300), status: 'open' };
+        await insert('ticket_posts', row);
+        // Wie het tegenovergestelde zoekt of aanbiedt voor dezelfde wedstrijd krijgt meteen een seintje
+        const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const others = (await all('ticket_posts')).filter((x) => x.status === 'open' && x.kind !== kind && x.device_id !== device
+          && (eventId ? x.event_id === eventId : norm(x.title) === norm(title) && String(x.race_date || '').slice(0, 10) === String(date || '')));
+        if (others.length) {
+          const first = name.split(' ')[0];
+          await sendPushToDevices([...new Set(others.map((x) => x.device_id))], kind === 'offer'
+            ? { title: `Kaartje voor ${title} aangeboden`, body: `${first} biedt een startbewijs aan${row.distance ? ' (' + row.distance + ')' : ''}. Jij zocht er een!`, url: '/kaartjes' }
+            : { title: `Iemand zoekt jouw kaartje`, body: `${first} zoekt een startbewijs voor ${title}. Stuur een bericht via de app.`, url: '/kaartjes' }).catch(() => {});
+        }
+        break;
+      }
+      case 'ticketDone': {
+        const id = clean(b.id, 64);
+        const [row] = (await all('ticket_posts')).filter((x) => x.id === id);
+        if (!row || row.device_id !== device) return bad('Deze oproep is niet (meer) van jou.');
+        if (b.remove) await remove('ticket_posts', { id, device_id: device });
+        else await update('ticket_posts', { id, device_id: device }, { status: 'gone' });
         break;
       }
       case 'planRun': {
