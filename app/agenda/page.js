@@ -1,4 +1,5 @@
 'use client';
+import { TicketBar } from '@/components/TicketBits';
 import Empty from '@/components/Empty';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -116,6 +117,7 @@ export default function Agenda() {
           <button className="btn btn-gold" type="submit">Plaatsen</button>
         </form>
       )}
+      {!back && tab === 'wedstrijd' && <TicketBar />}
       {groups.length ? groups.map((g) => (
         <section key={g.key} className="section">
           <h3 className="month">{MONTH[+g.key.slice(5) - 1]} {g.key.slice(0, 4)}</h3>

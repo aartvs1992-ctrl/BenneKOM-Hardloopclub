@@ -1,4 +1,5 @@
 'use client';
+import { TicketNudge } from '@/components/TicketBits';
 import Link from 'next/link';
 import { useApp } from '@/components/AppProvider';
 import { EventRow, FaceStack, Loading, ErrorNote, useReady, AttendButton, AttendWithCheckin, Avatar, People } from '@/components/ui';
@@ -37,6 +38,7 @@ export default function Home() {
       <InstallBanner />
       {next && <NextTraining e={next} img={heroImg} />}
 
+      <TicketNudge />
       <PhotoNudge />
 
       <KledingNote />
