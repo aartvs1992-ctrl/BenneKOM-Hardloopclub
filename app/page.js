@@ -36,10 +36,10 @@ export default function Home() {
     <>
       <ErrorNote />
       <InstallBanner />
+      <PhotoNudge />
       {next && <NextTraining e={next} img={heroImg} />}
 
       <TicketNudge />
-      <PhotoNudge />
 
       <KledingNote />
       <WrappedBanner />
