@@ -25,6 +25,7 @@ export default function RaceGoals({ e }) {
   const [f, setF] = useState({ d: '', h: '', m: '', s: '' });
   const [who, setWho] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(''); // 'dist' = nog geen afstand gekozen, 'time' = geen geldige tijd
 
   // Formulier vooraf invullen: je opgeslagen keuze, anders je marathondoel uit 'Op weg naar Rotterdam'
   useEffect(() => {
@@ -48,10 +49,13 @@ export default function RaceGoals({ e }) {
   const field = (k, max, next) => (ev) => {
     const v = ev.target.value.replace(/\D/g, '').slice(0, max);
     setF((o) => ({ ...o, [k]: v }));
+    setErr((x) => (x === 'time' ? '' : x));
     if (v.length === max && next) ev.target.parentElement.parentElement.querySelector(`[data-k="${next}"]`)?.focus();
   };
   const save = async (unknown) => {
-    if (!f.d) return;
+    if (!f.d) { setErr('dist'); return; }
+    if (!unknown && !secs) { setErr('time'); return; }
+    setErr('');
     setBusy(true);
     const ok = await act('raceGoal', { eventId: e.id, distance: f.d, seconds: unknown ? null : secs }, unknown ? 'Afstand opgeslagen. Je tijd kun je later nog invullen.' : 'Richttijd opgeslagen. Zo vinden lopers met jouw tempo je.');
     setBusy(false);
@@ -80,9 +84,9 @@ export default function RaceGoals({ e }) {
           <b>Op welke tijd mik je?</b>
           <span className="small muted">Dan zie je wie er rond jouw tempo loopt, om samen te lopen of te trainen.</span>
           {opts.length > 1 ? (
-            <div className="chips">{opts.map((o) => <button type="button" key={o} className={'chip' + (f.d === o ? ' on' : '')} aria-pressed={f.d === o} onClick={() => setF({ ...f, d: o })}>{o}</button>)}</div>
+            <div className={'chips' + (err === 'dist' ? ' rg-need' : '')}>{opts.map((o) => <button type="button" key={o} className={'chip' + (f.d === o ? ' on' : '')} aria-pressed={f.d === o} onClick={() => { setF({ ...f, d: o }); setErr(''); }}>{o}</button>)}</div>
           ) : !opts.length && (
-            <input className="input" value={f.d} onChange={(ev) => setF({ ...f, d: ev.target.value })} placeholder="Afstand, bijv. 10 km" aria-label="Afstand" />
+            <input className={'input' + (err === 'dist' ? ' rg-need' : '')} value={f.d} onChange={(ev) => { setF({ ...f, d: ev.target.value }); setErr(''); }} placeholder="Afstand, bijv. 10 km" aria-label="Afstand" />
           )}
           <div className="rg-time">
             <div className="rg-hms" role="group" aria-label="Richttijd">
@@ -92,11 +96,12 @@ export default function RaceGoals({ e }) {
               <b>:</b>
               <label><input className="input num" data-k="s" inputMode="numeric" value={f.s} onChange={field('s', 2)} placeholder="00" aria-label="Seconden" /><span>sec</span></label>
             </div>
-            <span className="small muted">{secs && meters ? `${short(secs)} · ${paceLabel(secs, meters)}` : badPart ? 'Minuten en seconden gaan tot 59.' : filled && raw ? 'Deze tijd past niet bij deze afstand.' : ''}</span>
+            <span className="small muted">{secs && meters ? `${short(secs)} · ${paceLabel(secs, meters)}` : badPart ? 'Minuten en seconden gaan tot 59.' : filled && raw && meters ? 'Deze tijd past niet bij deze afstand.' : ''}</span>
           </div>
+          {err && <p className="rg-err" role="alert"><Icon name="warn" /> {err === 'dist' ? 'Kies eerst je afstand.' : 'Vul je richttijd in (uur, min, sec), of kies "Weet ik nog niet".'}</p>}
           <div className="btn-row">
-            <button className="btn btn-gold btn-sm" disabled={busy || !f.d || !secs} onClick={() => save(false)}>Opslaan</button>
-            <button className="btn btn-line btn-sm" disabled={busy || !f.d} onClick={() => save(true)}>Weet ik nog niet</button>
+            <button className="btn btn-gold btn-sm" disabled={busy} onClick={() => save(false)}>Opslaan</button>
+            <button className="btn btn-line btn-sm" disabled={busy} onClick={() => save(true)}>Weet ik nog niet</button>
             {me && <button className="link small" onClick={() => setEdit(false)}>Annuleren</button>}
           </div>
           {me && <button className="link small" style={{ alignSelf: 'flex-start' }} onClick={async () => { await act('raceGoal', { eventId: e.id, distance: '' }, 'Richttijd weggehaald'); setEdit(false); }}>Richttijd weghalen</button>}

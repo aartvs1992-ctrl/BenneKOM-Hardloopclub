@@ -1163,3 +1163,8 @@ textarea.input{font-family:inherit}
 .rg-hms .input{width:64px;text-align:center;font-size:22px;font-weight:700;padding-inline:4px}
 .rg-hms label span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .rg-hms b{font-size:22px;line-height:46px;color:var(--muted)}
+.rg-err{margin:0;display:flex;align-items:center;gap:6px;color:#B5473A;font-weight:700;font-size:14px;animation:rg-shake .35s ease}
+.rg-need{border-radius:12px;box-shadow:0 0 0 2px #B5473A;animation:rg-shake .35s ease}
+.chips.rg-need{padding:4px;margin:-4px}
+@keyframes rg-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion: reduce){.rg-err,.rg-need{animation:none}}
