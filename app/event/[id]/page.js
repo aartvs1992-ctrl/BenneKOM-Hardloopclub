@@ -16,6 +16,7 @@ import { RaceResultsBlock } from '@/components/RaceResults';
 import StickyAction from '@/components/StickyAction';
 import { todayISO } from '@/lib/club';
 import Icon from '@/components/Icon';
+import RaceGoals from '@/components/RaceGoals';
 
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
@@ -156,6 +157,7 @@ export default function EventPage() {
         <>
           {(isTraining || isRun) && <Attend e={e} />}
           {e.type === 'wedstrijd' && <RaceAttend e={e} />}
+          {e.type === 'wedstrijd' && !e.past && <RaceGoals e={e} />}
           {isRun && e.own && <CancelRun e={e} />}
           {e.registration && <Register e={e} />}
           {e.carpool && <Carpool e={e} />}

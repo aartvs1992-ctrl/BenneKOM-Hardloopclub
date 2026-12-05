@@ -219,6 +219,20 @@ export async function POST(req) {
         await remove('singlet_claims', { batch: SINGLET.batch, device_id: device });
         break;
       }
+      // Richttijd bij een wedstrijd waaraan je meedoet (afstand + tijd, of weghalen)
+      case 'raceGoal': {
+        if (!prof) return bad('Maak eerst een profiel aan.');
+        const ev = (await all('events')).find((e) => e.id === clean(b.eventId, 80) && e.type === 'wedstrijd');
+        if (!ev) return bad('Deze wedstrijd staat niet (meer) in de agenda.');
+        const row = (await find('participants', { event_id: ev.id })).find((p) => p.device_id === device);
+        if (!row) return bad('Meld je eerst aan met "Ik doe mee".');
+        const dist = clean(b.distance, 40);
+        const secs = b.seconds == null || b.seconds === '' ? null : Math.round(+b.seconds);
+        if (dist && secs != null && !(secs >= 300 && secs <= 12 * 3600)) return bad('Deze tijd klopt niet helemaal.');
+        try { await update('participants', { event_id: ev.id, device_id: device }, { goal_distance: dist || null, goal_seconds: dist ? secs : null }); }
+        catch (err) { return bad(/goal_/.test(err.message) ? 'Richttijden werken nog niet: de database moet nog worden bijgewerkt.' : 'Opslaan lukte niet.'); }
+        break;
+      }
       // Kaartjesmarkt: startbewijs aanbieden of zoeken
       case 'ticketPost': {
         if (!prof) return bad('Maak eerst een profiel aan om kaartjes aan te bieden of te zoeken.');

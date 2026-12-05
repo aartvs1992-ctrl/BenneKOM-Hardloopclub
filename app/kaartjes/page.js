@@ -6,6 +6,7 @@ import { Loading, Avatar, MemberSheet } from '@/components/ui';
 import { MON, euro } from '@/lib/content';
 import Icon from '@/components/Icon';
 import Empty from '@/components/Empty';
+import { distOptions } from '@/lib/goals';
 import FadeImg from '@/components/FadeImg';
 import { usePhotos } from '@/lib/usePhotos';
 
@@ -28,14 +29,6 @@ function raceImage(t, photos) {
 
 const DAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 const dLabel = (iso) => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00Z'); return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
-// '8 · 16,1 · 25 km (5–7 feb)' → ['8 km', '16,1 km', '25 km']; '5 km, 10 km en halve marathon' → ['5 km', '10 km', 'halve marathon']
-function distOptions(str) {
-  if (!str) return [];
-  const s = String(str).replace(/\([^)]*\)/g, ' ');
-  const km = /km/i.test(s);
-  return s.split(/\s*[·•\/;]\s*|,\s+|\s+en\s+/i).map((x) => x.trim()).filter(Boolean)
-    .map((x) => (km && /^\d+([.,]\d+)?$/.test(x) ? x + ' km' : x)).slice(0, 8);
-}
 const EMPTY = { kind: 'offer', eventId: '', title: '', date: '', distance: '', price: '', note: '', fair: false };
 
 export default function Kaartjes() {

@@ -1137,3 +1137,24 @@ textarea.input{font-family:inherit}
 .tk-hero h1,.tk-hero p{z-index:2}
 @keyframes tk-swap{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.tk-hero .tk-slide.b{animation:none}}
+
+/* Richttijden bij wedstrijden */
+.race-goals{display:flex;flex-direction:column;gap:12px}
+.rg-mine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
+.rg-mine-body{display:flex;flex-direction:column;gap:1px}
+.rg-mine-body b{font-family:var(--f-display);font-size:24px;line-height:1.05}
+.rg-form{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.rg-time{display:flex;flex-direction:column;gap:4px}
+.rg-time .input{max-width:180px;font-size:20px;font-weight:700}
+.rg-buddies{margin:0;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 18%,var(--surface));font-weight:600;font-size:14px}
+.rg-dist{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rg-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column}
+.rg-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.rg-list li:first-child{border-top:0}
+.rg-list li.me .rg-who span{font-weight:800}
+.rg-list li.buddy{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 14%,transparent),transparent);margin:0 -8px;padding-inline:8px;border-radius:10px}
+.rg-who{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;min-width:0;flex:1;text-align:left}
+.rg-tag{flex:none;padding:3px 9px;border-radius:999px;background:var(--gold);color:#071E3E;font-size:11px;font-weight:800}
+.rg-time-lbl{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.rg-time-lbl b{font-family:var(--f-display);font-size:19px}
+.rg-msg{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#071E3E;font-size:18px}

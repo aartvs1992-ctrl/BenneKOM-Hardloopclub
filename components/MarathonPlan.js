@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from './AppProvider';
 import { EventRow } from './ui';
+import RaceGoals from './RaceGoals';
 import { fmt, daysTo, MON, DAY } from '@/lib/content';
 import {
   MARATHON, KEY_SESSIONS,
@@ -88,6 +89,7 @@ export default function MarathonPlan() {
       </section>
 
       {race && <div className="list"><EventRow e={race} /></div>}
+      {race && <RaceGoals e={race} />}
 
       <section className="panel mr-goal">
         <div className="section-head"><h3>Jouw marathondoel</h3><b className="mr-goalv num">{goalLabel(goal)}</b></div>
