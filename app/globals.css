@@ -1158,3 +1158,8 @@ textarea.input{font-family:inherit}
 .rg-time-lbl{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
 .rg-time-lbl b{font-family:var(--f-display);font-size:19px}
 .rg-msg{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#071E3E;font-size:18px}
+.rg-hms{display:flex;align-items:flex-start;gap:6px}
+.rg-hms label{display:flex;flex-direction:column;align-items:center;gap:3px}
+.rg-hms .input{width:64px;text-align:center;font-size:22px;font-weight:700;padding-inline:4px}
+.rg-hms label span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.rg-hms b{font-size:22px;line-height:46px;color:var(--muted)}
