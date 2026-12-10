@@ -1,11 +1,12 @@
 'use client';
+import { CancelBanner } from '@/components/CancelNotice';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useApp } from '@/components/AppProvider';
 import { Loading, ErrorNote, useReady, AttendButton, AttendWithCheckin, People, Avatar } from '@/components/ui';
 import Checkin from '@/components/Checkin';
-import { dparts, rel, daysTo, TYPE_LABEL } from '@/lib/content';
+import { dparts, rel, daysTo, TYPE_LABEL, CANCELLED } from '@/lib/content';
 import { CHALLENGE_EASY } from '@/lib/challenge';
 import { Gallery } from '@/components/Gallery';
 import PayBox from '@/components/PayBox';
@@ -42,8 +43,10 @@ export default function EventPage() {
       <EventHero id={e.id} img={dt.image || HERO_FALLBACK[e.type] || '/club/de-hele-groep.jpg'}>
         <span><span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span><span className="eyebrow">{rel(e.date)}</span></span>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
+        {CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}
         <h1>{e.title}</h1>
       </EventHero>
+      <CancelBanner id={e.id} />
       <div className="section">
         <div className="readout">
           <div><span className="lbl">Datum</span><span className="big" style={{ fontSize: 16 }}>{p.w} {p.d} {p.m}</span></div>
@@ -153,7 +156,7 @@ export default function EventPage() {
         </div>
       )}
       {e.type === 'wedstrijd' && e.date <= todayISO() && <RaceResultsBlock e={e} />}
-      {e.past ? <WasThere e={e} /> : (
+      {e.past || CANCELLED[e.id] ? (CANCELLED[e.id] ? null : <WasThere e={e} />) : (
         <>
           {(isTraining || isRun) && <Attend e={e} />}
           {e.type === 'wedstrijd' && <RaceAttend e={e} />}

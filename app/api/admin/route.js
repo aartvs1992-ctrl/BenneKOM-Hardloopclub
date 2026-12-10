@@ -1,7 +1,7 @@
 // Beheer: events, nieuws, voorstellen en handmatige pushmeldingen. Beveiligd met ADMIN_PASSWORD.
 import { all, insert, upsert, update, remove, usingSupabase, deleteFile, putFile, fileUrl } from '@/lib/db';
 import { mailKey } from '@/lib/email';
-import { SINGLET, dparts } from '@/lib/content';
+import { SINGLET, dparts, CANCELLED } from '@/lib/content';
 import { listPhotos } from '@/lib/photos';
 import { mealOptions, mealOf, eventPrice } from '@/lib/meals';
 import { withTrainings } from '@/lib/club';
@@ -220,6 +220,38 @@ export async function POST(req) {
       case 'removeSinglet':
         await remove('singlet_claims', { id: clean(b.id, 64) });
         break;
+      case 'notifyCancelled': {
+        // Evenement gaat niet door: mail naar alle aanmelders met een mailadres, en een pushmelding voor wie meldingen aan heeft
+        const id = clean(b.eventId, 80);
+        const c = CANCELLED[id];
+        const [evRow] = (await all('events')).filter((x) => x.id === id);
+        if (!c || !evRow) return Response.json({ error: 'Dit evenement staat niet als afgelast.' }, { status: 400 });
+        const ps = (await all('participants')).filter((p) => p.event_id === id && !String(p.device_id).startsWith('beheer-'));
+        const url = '/event/' + id;
+        const { reached } = await sendPushToDevices(ps.map((p) => p.device_id), { title: c.title, body: c.text[c.text.length - 1], url });
+        const profs = Object.fromEntries((await all('profiles').catch(() => [])).map((p) => [p.device_id, p]));
+        const dp = dparts(evRow.date);
+        const det = { ...(DEFAULT_DETAILS[evRow.id] || {}), ...(evRow.details || {}) };
+        const mailed = [], none = [], sent = new Set();
+        for (const p of ps) {
+          const prof = profs[p.device_id];
+          const to = prof?.email ? String(prof.email).trim().toLowerCase() : '';
+          if (mailReady && to && !sent.has(to)) {
+            try {
+              await sendClubMail(to, {
+                subject: c.title, first: prof.first_name, lines: c.text,
+                event: { image: det.image || '/club/de-hele-groep.jpg', tag: 'Gaat niet door', tagBg: '#B5473A', tagColor: '#FFFFFF', when: `${dp.W} ${dp.d} ${dp.m}`, title: evRow.title,
+                  facts: [['Datum', `${dp.w} ${dp.d} ${dp.m}`], ['Plaats', (evRow.place || '').split(',')[0]]] },
+                button: 'Bekijk in de app', signoff: 'Tot snel bij de training!', url, origin: new URL(req.url).origin,
+              });
+              sent.add(to); mailed.push(p.name);
+              continue;
+            } catch { /* valt terug op 'niet bereikt' */ }
+          }
+          if (!reached.has(p.device_id)) none.push(p.name);
+        }
+        return Response.json({ notified: { total: ps.length, pushed: ps.filter((p) => reached.has(p.device_id)).map((p) => p.name), mailed, none } });
+      }
       case 'remindMeal': {
         // Herinnering naar iedereen die is ingeschreven maar nog geen gerecht heeft gekozen.
         // Eerst een pushmelding; wie die niet krijgt (geen meldingen aan) krijgt een mail.

@@ -1,4 +1,5 @@
 'use client';
+import CancelNotice from './CancelNotice';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -105,6 +106,7 @@ export default function Shell({ children }) {
       <main className="wrap"><div className="view" key={path}>{children}</div></main>
       {me && <BadgeWatcher />}
       {me && <PromoSheet />}
+      {me && <CancelNotice />}
       <Gestures />
       <SegSlider />
       <nav className={'tabbar' + (compact ? ' compact' : '')} aria-label="Hoofdmenu">

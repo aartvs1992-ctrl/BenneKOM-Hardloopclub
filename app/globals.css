@@ -1168,3 +1168,10 @@ textarea.input{font-family:inherit}
 .chips.rg-need{padding:4px;margin:-4px}
 @keyframes rg-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 @media (prefers-reduced-motion: reduce){.rg-err,.rg-need{animation:none}}
+
+/* Afgelast evenement */
+.tag.cancelled{background:#B5473A;color:#fff;align-self:flex-start;width:max-content}
+.cancel-banner{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb,#B5473A 12%,var(--surface));border:1.5px solid color-mix(in srgb,#B5473A 45%,transparent);font-size:15px;line-height:1.4}
+.cancel-banner svg{flex:none;font-size:22px;color:#B5473A;margin-top:1px}
+.cancel-sheet{align-items:flex-start}
+.cancel-ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#B5473A 14%,var(--surface));color:#B5473A;font-size:26px}

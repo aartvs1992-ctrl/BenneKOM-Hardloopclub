@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { mailKey } from '@/lib/email';
 import { useApp } from '@/components/AppProvider';
-import { TYPE_LABEL, fmt, SHIRTS, euro } from '@/lib/content';
+import { TYPE_LABEL, fmt, SHIRTS, euro, CANCELLED } from '@/lib/content';
 import { Avatar } from '@/components/ui';
 import { BADGES, BADGE } from '@/lib/badges';
 import { thumb } from '@/lib/img';
@@ -89,6 +89,29 @@ export default function Beheer() {
           ))}
         </div>
       </section>
+
+      {Object.entries(CANCELLED).map(([id, c]) => {
+        const ev = (d.events || []).find((e) => e.id === id);
+        const n = (d.participants || []).filter((p) => p.event_id === id && !String(p.device_id).startsWith('beheer-')).length;
+        if (!ev) return null;
+        return (
+          <section className="section" key={'afgelast-' + id}>
+            <h2>Gaat niet door · {ev.title}</h2>
+            <div className="panel">
+              <p className="small" style={{ margin: 0 }}><b>{c.title}</b><br />{c.text.join(' ')}</p>
+              <p className="small muted" style={{ margin: 0 }}>{n} {n === 1 ? 'aanmelder' : 'aanmelders'}. Ze krijgen een mail en (wie meldingen aan heeft) een pushmelding. In de app zien ze de melding ook zodra ze hem openen.</p>
+              <button type="button" className="btn btn-gold btn-sm" style={{ alignSelf: 'flex-start' }} onClick={async () => {
+                if (!confirm(`Bericht 'gaat niet door' sturen naar ${n} ${n === 1 ? 'aanmelder' : 'aanmelders'}?`)) return;
+                const j = await call('notifyCancelled', { eventId: id });
+                const r = j?.notified;
+                if (!r) return;
+                toast(`Verstuurd: ${r.mailed.length} via mail, ${r.pushed.length} via pushmelding`);
+                if (r.none.length) alert(`Deze aanmelders hebben geen bekend mailadres en geen meldingen aan. Stuur ze even een appje:\n\n${r.none.join('\n')}`);
+              }}>Stuur bericht naar aanmelders</button>
+            </div>
+          </section>
+        );
+      })}
 
       {(d.meals || []).filter((m) => m.date >= new Date(Date.now() - 864e5).toISOString().slice(0, 10)).map((m) => (
         <section className="section" key={'meal-' + m.id}>
