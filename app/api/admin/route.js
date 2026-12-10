@@ -240,7 +240,7 @@ export async function POST(req) {
             try {
               await sendClubMail(to, {
                 subject: c.title, first: prof.first_name, lines: c.text,
-                event: { image: det.image || '/club/de-hele-groep.jpg', tag: 'Gaat niet door', tagBg: '#B5473A', tagColor: '#FFFFFF', when: `${dp.W} ${dp.d} ${dp.m}`, title: evRow.title,
+                event: { image: c.image || det.image || '/club/de-hele-groep.jpg', tag: 'Gaat niet door', tagBg: '#B5473A', tagColor: '#FFFFFF', when: `${dp.W} ${dp.d} ${dp.m}`, title: evRow.title,
                   facts: [['Datum', `${dp.w} ${dp.d} ${dp.m}`], ['Plaats', (evRow.place || '').split(',')[0]]] },
                 button: 'Bekijk in de app', signoff: 'Tot snel bij de training!', url, origin: new URL(req.url).origin,
               });
