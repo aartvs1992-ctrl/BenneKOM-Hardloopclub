@@ -110,7 +110,7 @@ export function EventRow({ e, noTag }) {
       <span style={{ minWidth: 0 }}>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
         {CHALLENGE_EXTRA[e.id] && !e.past && <span className="feat">{CHALLENGE_EXTRA[e.id].label}</span>}
-        <span className="t">{!noTag && <span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span>}{CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}{e.title}</span><br />
+        <span className="t">{!noTag && <span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span>}{CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}{e.title}{CHALLENGE_EXTRA[e.id]?.emoji && !e.past ? ' ' + CHALLENGE_EXTRA[e.id].emoji : ''}</span><br />
         <span className="s">
           {e.type === 'wedstrijd'
             ? <><Icon name="pin" /> {e.place}{e.km != null ? ` (${e.km} km)` : ''}{e.distances ? <><br /><Icon name="route" /> {e.distances}</> : ''}</>

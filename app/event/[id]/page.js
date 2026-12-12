@@ -8,7 +8,7 @@ import { useApp } from '@/components/AppProvider';
 import { Loading, ErrorNote, useReady, AttendButton, AttendWithCheckin, People, Avatar } from '@/components/ui';
 import Checkin from '@/components/Checkin';
 import { dparts, rel, daysTo, TYPE_LABEL, CANCELLED } from '@/lib/content';
-import { CHALLENGE_EASY } from '@/lib/challenge';
+import { CHALLENGE_EASY, CHALLENGE_EXTRA } from '@/lib/challenge';
 import { Gallery } from '@/components/Gallery';
 import PayBox from '@/components/PayBox';
 import { Workout } from '@/components/Workout';
@@ -45,7 +45,7 @@ export default function EventPage() {
         <span><span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span><span className="eyebrow">{rel(e.date)}</span></span>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
         {CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}
-        <h1>{e.title}</h1>
+        <h1>{e.title}{CHALLENGE_EXTRA[e.id]?.emoji && !e.past ? ' ' + CHALLENGE_EXTRA[e.id].emoji : ''}</h1>
       </EventHero>
       <CancelBanner id={e.id} />
       {e.type === 'challenge' && !e.past && <ChallengeExtra e={e} />}
