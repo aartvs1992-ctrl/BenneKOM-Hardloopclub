@@ -8,7 +8,7 @@ import { CLUB, CLUB_PHOTOS } from '@/lib/club';
 import { usePhotos } from '@/lib/usePhotos';
 import InstallBanner from '@/components/InstallBanner';
 import { workoutFor } from '@/lib/workouts';
-import { PROMO, WRAPPED } from '@/lib/content';
+import { PROMO, WRAPPED, listed } from '@/lib/content';
 import { thumb } from '@/lib/img';
 import FadeImg from '@/components/FadeImg';
 import Icon from '@/components/Icon';
@@ -23,7 +23,7 @@ export default function Home() {
   const next = data.events.find((e) => e.type === 'training' || e.replaces_training);
   // Eén rustige lijst met wat eraan komt: clubactiviteiten eerst, plus hooguit één race om de hoek
   const firstChallenge = data.events.find((e) => e.type === 'challenge');
-  const club = data.events.filter((e) => e.id !== next?.id && (['special', 'samenloop'].includes(e.type) || e === firstChallenge)).slice(0, 3);
+  const club = data.events.filter(listed).filter((e) => e.id !== next?.id && (['special', 'samenloop'].includes(e.type) || e === firstChallenge)).slice(0, 3);
   const race = data.events.find((e) => e.type === 'wedstrijd' && (e.featured || (e.km != null && e.km <= 10)));
   const upcoming = [...club, ...(race ? [race] : [])].sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')));
 

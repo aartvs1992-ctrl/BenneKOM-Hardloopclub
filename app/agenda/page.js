@@ -1,4 +1,5 @@
 'use client';
+import { listed } from '@/lib/content';
 import { TicketBar } from '@/components/TicketBits';
 import Empty from '@/components/Empty';
 import { useEffect, useState } from 'react';
@@ -61,10 +62,10 @@ export default function Agenda() {
 
   const inTab = (e) => (tab === 'special' ? e.type === 'special' || e.type === 'challenge' : e.type === tab);
   const list = back
-    ? (data.past || []).filter(inTab)
-    : data.events.filter(inTab).filter((e) => tab !== 'wedstrijd' || e.km == null || e.km <= 50);
+    ? (data.past || []).filter(listed).filter(inTab)
+    : data.events.filter(listed).filter(inTab).filter((e) => tab !== 'wedstrijd' || e.km == null || e.km <= 50);
   const setHash = (t, b) => history.replaceState(null, '', '#' + t + (b ? '-terug' : ''));
-  const count = (k) => k === 'marathon' ? KEY_SESSIONS.length : data.events.filter((e) => (k === 'special' ? e.type === 'special' || e.type === 'challenge' : e.type === k)).length;
+  const count = (k) => k === 'marathon' ? KEY_SESSIONS.length : data.events.filter(listed).filter((e) => (k === 'special' ? e.type === 'special' || e.type === 'challenge' : e.type === k)).length;
   // per maand groeperen
   const groups = [];
   for (const e of list) {
