@@ -1,5 +1,5 @@
 // Badges van één lid: alleen voor het eigen apparaat (Strava-gegevens zijn alleen voor jezelf)
-import { badgeState, scanStrava, checkin, setShown, publicBadges } from '@/lib/badgeScan';
+import { badgeState, scanStrava, checkin, setShown, publicBadges, claimBadge } from '@/lib/badgeScan';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -35,6 +35,9 @@ export async function POST(req) {
   } else if (b.action === 'visibility') {
     try { await setShown(device, Boolean(b.on)); }
     catch { return Response.json({ error: 'Opslaan lukte niet.' }, { status: 400 }); }
+  } else if (b.action === 'claim') {
+    try { await claimBadge(device, String(b.badge || '').slice(0, 40)); }
+    catch (e) { return Response.json({ error: e.soft ? e.message : 'Opslaan lukte niet.' }, { status: 400 }); }
   } else if (b.action === 'checkin') {
     try { await checkin(device, String(b.eventId || '').slice(0, 80)); }
     catch (e) { return Response.json({ error: /badge_log/.test(e.message) ? 'Inchecken werkt nog niet: de badges-tabel ontbreekt in de database.' : e.message }, { status: 400 }); }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from './AppProvider';
 import { dparts, TYPE_LABEL, CANCELLED } from '@/lib/content';
+import { CHALLENGE_EXTRA } from '@/lib/challenge';
 import Checkin from './Checkin';
 import MemberBadges from './MemberBadges';
 import TaggedPhotos from './TaggedPhotos';
@@ -108,6 +109,7 @@ export function EventRow({ e, noTag }) {
       <span className="date"><span className="d">{p.d}</span><span className="m">{p.w} {p.m}</span></span>
       <span style={{ minWidth: 0 }}>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
+        {CHALLENGE_EXTRA[e.id] && !e.past && <span className="feat">{CHALLENGE_EXTRA[e.id].label}</span>}
         <span className="t">{!noTag && <span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span>}{CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}{e.title}</span><br />
         <span className="s">
           {e.type === 'wedstrijd'

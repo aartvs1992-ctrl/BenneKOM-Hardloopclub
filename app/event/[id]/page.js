@@ -1,4 +1,5 @@
 'use client';
+import ChallengeExtra from '@/components/ChallengeExtra';
 import { CancelBanner } from '@/components/CancelNotice';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -47,6 +48,7 @@ export default function EventPage() {
         <h1>{e.title}</h1>
       </EventHero>
       <CancelBanner id={e.id} />
+      {e.type === 'challenge' && !e.past && <ChallengeExtra e={e} />}
       <div className="section">
         <div className="readout">
           <div><span className="lbl">Datum</span><span className="big" style={{ fontSize: 16 }}>{p.w} {p.d} {p.m}</span></div>

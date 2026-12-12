@@ -1175,3 +1175,12 @@ textarea.input{font-family:inherit}
 .cancel-banner svg{flex:none;font-size:22px;color:#B5473A;margin-top:1px}
 .cancel-sheet{align-items:flex-start}
 .cancel-ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#B5473A 14%,var(--surface));color:#B5473A;font-size:26px}
+
+/* Extra blok bij een Challenge (kerst-editie) */
+.ch-extra{display:flex;flex-direction:column;gap:12px;margin-top:14px;background:linear-gradient(135deg,color-mix(in srgb,#B5473A 10%,var(--surface)),color-mix(in srgb,#2E8B57 10%,var(--surface)));border:1.5px solid color-mix(in srgb,#B5473A 30%,transparent)}
+.ch-extra-head{display:flex;align-items:center;gap:10px}
+.ch-extra-head h3{margin:0;font-size:22px}
+.ch-extra-ico{font-size:28px;line-height:1}
+.ch-extra-badge{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.ch-extra-badge b{font-family:var(--f-display);font-size:20px;text-transform:uppercase}
+.ch-extra-ok{color:var(--ok);font-weight:700;display:flex;align-items:center;gap:5px}
