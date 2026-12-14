@@ -1184,3 +1184,13 @@ textarea.input{font-family:inherit}
 .ch-extra-badge{display:flex;gap:14px;align-items:center;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
 .ch-extra-badge b{font-family:var(--f-display);font-size:20px;text-transform:uppercase}
 .ch-extra-ok{color:var(--ok);font-weight:700;display:flex;align-items:center;gap:5px}
+
+/* Race singlet: binnen! */
+.singlet-binnen-tag{margin:0;display:flex;align-items:center;gap:10px;font-weight:600}
+.singlet-binnen-tag span{padding:4px 12px;border-radius:999px;background:var(--gold);color:#071E3E;font-family:var(--f-display);font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.04em;animation:stack-pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.singlet-gallery{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.singlet-gallery figure{margin:0;position:relative;border-radius:var(--r);overflow:hidden;background:var(--soft);aspect-ratio:3/4}
+.singlet-gallery figure.sg-main{grid-column:1/-1;aspect-ratio:1;background:#fff;border:1px solid var(--line)}
+.singlet-gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.singlet-gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(180deg,transparent,rgba(7,30,62,.75));color:#F4F1E6;font-size:13px;font-weight:600}
+.singlet-gallery .sg-main figcaption{font-size:15px}

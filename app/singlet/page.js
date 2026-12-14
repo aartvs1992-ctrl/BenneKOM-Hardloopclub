@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/AppProvider';
-import { Loading, ErrorNote, useReady, People } from '@/components/ui';
+import { Loading, ErrorNote, useReady, People, PhotoHeader } from '@/components/ui';
 import { SINGLET, euro } from '@/lib/content';
 import PayBox from '@/components/PayBox';
 import { thumb } from '@/lib/img';
@@ -31,12 +31,29 @@ export default function Singlet() {
   return (
     <>
       <ErrorNote />
-      <h1>Race singlet</h1>
+      <PhotoHeader src={thumb('/club/singlet-race.jpg', 828)} title="Race singlet" sub="Je route naar succes is al uitgestippeld." pos="center 30%" />
+
+      <p className="singlet-binnen-tag"><span>Binnen!</span> De eerste batch ligt klaar.</p>
+
+      <p className="lead">Kijk naar de rug: de stippen beginnen donker en kleuren stap voor stap goud. Van de start tot de finish, van je eerste kilometer tot je nieuwe PR. Met deze singlet ligt de route naar succes al uitgestippeld. Jij hoeft hem alleen nog te lopen.</p>
       <p>De BenneKOM race singlet: topkwaliteit met gelaserde naden, zoals je ziet bij topmerken als SOAR, Bandit, On en Nike AeroSwift. Licht, strak en gemaakt om hard in te lopen.</p>
 
-      <div className="shirt-product">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={thumb(SINGLET.image, 828)} alt="Ontwerp van de BenneKOM race singlet, voor- en achterkant" />
+      <div className="singlet-gallery">
+        <figure className="sg-main">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumb('/club/singlet-rug.jpg', 828)} alt="De achterkant van de BenneKOM race singlet: logo met kroon, EST. 2025 en stippen die van donker naar goud lopen" />
+          <figcaption>Van donker naar goud: stip voor stip naar de finish</figcaption>
+        </figure>
+        <figure>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumb('/club/singlet-binnen.jpg', 640)} alt="Net binnen: de singlets in hun verpakking" />
+          <figcaption>Vers binnen</figcaption>
+        </figure>
+        <figure>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumb('/club/singlet-race.jpg', 640)} alt="Een BenneKOM'er in de race singlet tijdens een wedstrijd" style={{ objectPosition: 'center 35%' }} />
+          <figcaption>Getest in de wedstrijd</figcaption>
+        </figure>
       </div>
 
       <h2>Waarom deze singlet</h2>
