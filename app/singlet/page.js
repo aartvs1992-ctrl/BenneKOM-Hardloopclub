@@ -35,8 +35,8 @@ export default function Singlet() {
 
       <p className="singlet-binnen-tag"><span>Binnen!</span> De eerste batch ligt klaar.</p>
 
-      <p className="lead">Kijk naar de rug: de stippen beginnen donker en kleuren stap voor stap goud. Van de start tot de finish, van je eerste kilometer tot je nieuwe PR. Met deze singlet ligt de route naar succes al uitgestippeld. Jij hoeft hem alleen nog te lopen.</p>
-      <p>De BenneKOM race singlet: topkwaliteit met gelaserde naden, zoals je ziet bij topmerken als SOAR, Bandit, On en Nike AeroSwift. Licht, strak en gemaakt om hard in te lopen.</p>
+      <p className="lead">Met deze singlet ligt je route naar succes al uitgestippeld: de stippen op de rug kleuren van donker naar goud, van start naar finish. Jij hoeft hem alleen nog te lopen.</p>
+      <p>Topkwaliteit tot in de details: gelaserde naden, ultralicht en gemaakt om hard in te lopen.</p>
 
       <div className="singlet-gallery">
         <figure className="sg-main">
