@@ -136,7 +136,7 @@ function NextTraining({ e, img }) {
 // Jaaroverzicht: banner van WRAPPED.from t/m WRAPPED.until (lib/content.js)
 function WrappedBanner() {
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' });
-  if (today < WRAPPED.from || today > WRAPPED.until) return null;
+  if (!WRAPPED.banner || today < WRAPPED.from || today > WRAPPED.until) return null;
   return (
     <Link href="/wrapped" className="panel wrapped-banner">
       <span className="w-eb">BenneKOM Wrapped</span>
