@@ -114,7 +114,7 @@ export default function CsTest() {
                 <tr><td>Easy · rustige duurloop<br /><span className="small muted">Hele zinnen praten. Langzamer mag altijd</span></td><td className="r num">{range(P.easy)}</td></tr>
               </tbody>
             </table>
-            <p className="note"><b>Je drempeltempo ligt rond {range(P.hour)}/km:</b> ongeveer het tempo dat je een uur volhoudt. Wij trainen daar bewust net ónder, in de golden zone, zoals Marius Bakken. Zo train je veel kwaliteit zonder te verzuren. Na afloop moet je het gevoel hebben dat er nog een of twee herhalingen in hadden gezeten.</p>
+            <p className="note"><b>Je drempeltempo ligt rond {range(P.hour)}/km:</b> ongeveer het tempo dat je een uur volhoudt. Je korte threshold-herhalingen loop je daar rond, de langere blokken iets rustiger. De ranges zijn ruim: op een goede dag de snelle kant, voelt het zwaar, dan de rustige kant. Na afloop moet je het gevoel hebben dat er nog een of twee herhalingen in hadden gezeten.</p>
             <details className="cs-races">
               <summary>Bekijk je geschatte wedstrijdtijden ›</summary>
               <div className="list">
@@ -145,7 +145,7 @@ export default function CsTest() {
               </div>
               <div className="field"><label htmlFor="cs-d">Datum</label><input className="input" id="cs-d" type="date" value={day} max={today()} onChange={(e) => setDay(e.target.value)} required /></div>
               {n3 && n12 ? (valid(n3, n12)
-                ? <p className="small muted" style={{ margin: 0 }}>Dat is een CS van {fmt(csCalc(n3, n12).csPace)}/km en een drempeltempo van {fmt(csPaces(n3, n12).threshold[0])}/km.</p>
+                ? <p className="small muted" style={{ margin: 0 }}>Dat is een CS van {fmt(csCalc(n3, n12).csPace)}/km en een drempeltempo van {fmt(csPaces(n3, n12).hour[0])}–{fmt(csPaces(n3, n12).hour[1])}/km.</p>
                 : <p className="small" style={{ margin: 0, color: 'var(--bad, #c0392b)' }}>Deze afstanden kloppen niet helemaal: je 12 minuten moeten per minuut langzamer zijn dan je 3 minuten.</p>) : null}
               <div className="btn-row"><button className="btn btn-gold" type="submit" disabled={!valid(n3, n12)}>Opslaan</button><button className="btn btn-line" type="button" onClick={() => setFormOpen(false)}>Annuleren</button></div>
             </form>

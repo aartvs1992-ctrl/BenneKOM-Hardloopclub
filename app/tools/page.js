@@ -89,12 +89,12 @@ function paceFor(sec, km, minutes) {
   return T / d;
 }
 
-// Conservatief, in de geest van de Noorse aanpak van Marius Bakken: threshold gecontroleerd en eerder te rustig dan te snel.
+// Standaardwaarden met ruime banden, gelijk aan de CS-test. Critical Speed ≈ het tempo dat je ± 35 minuten volhoudt.
 // Elke band: [snelste, rustigste] als 'tempo dat je zoveel minuten zou volhouden', plus een vaste opslag voor rustig.
 const BANDS = [
-  { id: 'rustig', name: 'Rustig / duurloop', how: 'Hele zinnen praten', calc: (s, d) => [paceFor(s, d, 60) + 50, paceFor(s, d, 60) + 90] },
-  { id: 'threshold', name: 'Threshold', how: 'Korte intervallen, 1–3 min', calc: (s, d) => { const t = paceFor(s, d, 65) + 1; return [t, t + 6]; } },
-  { id: 'subthreshold', name: 'Sub-threshold', how: 'Langere blokken, 5–10 min', calc: (s, d) => { const t = paceFor(s, d, 65) + 1; return [t + 6, t + 13]; } },
+  { id: 'rustig', name: 'Rustig / duurloop', how: 'Hele zinnen praten', calc: (s, d) => { const cs = paceFor(s, d, 35); return [cs / 0.78, cs / 0.68]; } },
+  { id: 'threshold', name: 'Threshold', how: 'Korte intervallen, 1–3 min', calc: (s, d) => { const cs = paceFor(s, d, 35); return [cs / 0.97, cs / 0.92]; } },
+  { id: 'subthreshold', name: 'Sub-threshold', how: 'Langere blokken, 5–10 min', calc: (s, d) => { const cs = paceFor(s, d, 35); return [cs / 0.92, cs / 0.88]; } },
   { id: 'vo2max', name: 'VO2max', how: '2–5 min, af en toe', calc: (s, d) => [paceFor(s, d, 12), paceFor(s, d, 18)] },
   { id: 'strides', name: 'Strides', how: '15–20 sec, soepel', calc: (s, d) => [paceFor(s, d, 4), paceFor(s, d, 6)] },
 ];
@@ -120,7 +120,7 @@ function Training({ open, toggle }) {
         <b>Dit is een richtlijn, geen opdracht</b>
         <p className="small" style={{ margin: '4px 0 0' }}>Je tempo hangt sterk af van de dag en hoe je je voelt: slaap, drukte, weer en vermoeidheid tellen allemaal mee. Luister naar je lichaam. Bij threshold moet het comfortabel zwaar voelen; is dat niet zo, loop dan gewoon wat rustiger.</p>
       </div>
-      <p className="note">We rekenen bewust conservatief, in de lijn van Marius Bakken en de Noorse aanpak: threshold voor de korte intervallen, sub-threshold (5 tot 10 seconden per km rustiger) voor de langere blokken. Zo kun je het vaker per week doen. De ranges zijn ruim omdat elke dag anders is. Dat is iets rustiger dan de tabellen van Jack Daniels. Voelt het zwaarder dan &quot;comfortabel zwaar&quot;? Dan loop je de rustige kant van de band, of nog iets langzamer. Bij warm weer, wind of heuvels loop je op gevoel.</p>
+      <p className="note">Threshold loop je bij de korte intervallen, rond het tempo dat je een uur volhoudt. Sub-threshold is iets rustiger, voor de langere blokken. De ranges zijn bewust ruim, omdat elke dag anders is: voel je je goed, dan loop je de snelle kant; voelt het zwaarder dan &quot;comfortabel zwaar&quot;, dan de rustige kant. Bij warm weer, wind of heuvels loop je op gevoel.</p>
     </>
   );
 }
