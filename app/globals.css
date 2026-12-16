@@ -1206,3 +1206,30 @@ textarea.input{font-family:inherit}
 .wo-after b{font-family:var(--f-display);font-size:21px;text-transform:uppercase;color:#F5B913}
 .wo-after p{margin:0;font-size:15px;line-height:1.4}
 .wo-after-ask{font-weight:700}
+/* Home: uitgelichte training (CS-test + nieuwjaarsborrel) */
+.hl-card{display:flex;flex-direction:column;gap:12px;background:linear-gradient(135deg,#071E3E 0%,#0E2C55 60%,#3a2f12 140%);color:#F4F1E6;border:1.5px solid rgba(245,185,19,.45);position:relative;overflow:hidden}
+.hl-card:after{content:'🥂';position:absolute;right:-6px;top:-10px;font-size:84px;opacity:.16;transform:rotate(12deg);pointer-events:none}
+.hl-top{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}
+.hl-date{flex:none;width:58px;border-radius:12px;background:#F5B913;color:#071E3E;display:flex;flex-direction:column;align-items:center;padding:6px 0;line-height:1}
+.hl-date .d{font-family:var(--f-display);font-weight:800;font-size:28px}
+.hl-date .m{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.hl-eb{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#F5B913}
+.hl-title{display:block;font-family:var(--f-display);font-weight:800;font-size:25px;line-height:1.05;text-transform:uppercase;margin-top:3px}
+.hl-text{margin:0;font-size:15px;line-height:1.4;opacity:.92}
+.hl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hl-count{display:flex;align-items:center;gap:8px}
+.hl-card .fstack-face,.hl-card .fstack-more{box-shadow:0 0 0 2px #071E3E}
+.hl-card .fstack-face .avatar.initials{background:#F5B913;color:#071E3E}
+/* Feestelijk: glinsters, lint en glanzende titel */
+.hl-card{border:2px solid transparent;background:linear-gradient(135deg,#071E3E 0%,#0E2C55 55%,#2b2410 120%) padding-box,linear-gradient(120deg,#F5B913,#fff3c4,#F5B913,#c8900a,#F5B913) border-box;background-size:auto,300% 100%;animation:hl-border 6s linear infinite;padding-top:40px}
+@keyframes hl-border{to{background-position:0 0,300% 0}}
+.hl-card:after{content:'🥂';font-size:96px;right:-4px;top:-4px;opacity:.2}
+.hl-ribbon{position:absolute;left:14px;top:10px;padding:3px 12px;border-radius:999px;background:#F5B913;color:#071E3E;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;z-index:1}
+.hl-sparks{position:absolute;inset:0;pointer-events:none}
+.hl-sparks i{position:absolute;left:var(--x);top:var(--y);width:6px;height:6px;border-radius:50%;background:#FFE58A;box-shadow:0 0 8px 2px rgba(255,214,90,.7);opacity:0;animation:hl-spark 2.6s ease-in-out var(--d) infinite}
+.hl-sparks i:nth-child(3n){width:4px;height:4px;background:#fff}
+@keyframes hl-spark{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1)}}
+.hl-title{background:linear-gradient(90deg,#F4F1E6 0%,#F4F1E6 35%,#FFE58A 50%,#F4F1E6 65%,#F4F1E6 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hl-shine 4s ease-in-out infinite}
+@keyframes hl-shine{0%{background-position:100% 0}60%,100%{background-position:-60% 0}}
+.hl-top,.hl-text,.hl-foot{position:relative;z-index:1}
+@media (prefers-reduced-motion: reduce){.hl-card,.hl-sparks i,.hl-title{animation:none}.hl-sparks i{opacity:.7}.hl-title{color:#F4F1E6;background:none}}

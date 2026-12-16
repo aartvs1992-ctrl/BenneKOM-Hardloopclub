@@ -1,4 +1,5 @@
 'use client';
+import { workoutFor } from '@/lib/workouts';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from './AppProvider';
@@ -73,6 +74,7 @@ function rememberFrom(ev, id) {
 export function EventRow({ e, noTag }) {
   const { data, act, local } = useApp();
   const p = dparts(e.date);
+  const hl = e.type === 'training' && !e.past ? (workoutFor(e.date)?.highlight ? workoutFor(e.date) : null) : null;
   const going = Boolean(data?.mine?.[e.id]);
   const n = data?.counts?.[e.id] || 0;
   const rides = (data?.rides?.[e.id] || []).length;
@@ -102,7 +104,7 @@ export function EventRow({ e, noTag }) {
     setDx(0);
   };
   return (
-    <Link className={'row' + (e.featured && !e.past ? ' featured' : '') + (canSwipe ? ' swipe' : '') + (dx ? ' swiping' : '')} href={'/event/' + e.id}
+    <Link className={'row' + ((e.featured && !e.past) || hl ? ' featured' : '') + (canSwipe ? ' swipe' : '') + (dx ? ' swiping' : '')} href={'/event/' + e.id}
       style={dx ? { transform: `translateX(${dx}px)` } : undefined}
       onClick={(ev) => { if (sw.current.moved) { ev.preventDefault(); sw.current.moved = false; return; } rememberFrom(ev, e.id); }}
       {...(canSwipe ? { onTouchStart: onStart, onTouchMove: onMove, onTouchEnd: onEnd, onTouchCancel: () => setDx(0) } : {})}>
@@ -110,7 +112,8 @@ export function EventRow({ e, noTag }) {
       <span style={{ minWidth: 0 }}>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
         {CHALLENGE_EXTRA[e.id] && !e.past && <span className="feat">{CHALLENGE_EXTRA[e.id].label}</span>}
-        <span className="t">{!noTag && <span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span>}{CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}{e.title}{CHALLENGE_EXTRA[e.id]?.emoji && !e.past ? ' ' + CHALLENGE_EXTRA[e.id].emoji : ''}</span><br />
+        {hl && <span className="feat">🥂 {hl.highlight.label}</span>}
+        <span className="t">{!noTag && <span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span>}{CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}{hl ? hl.title : e.title}{CHALLENGE_EXTRA[e.id]?.emoji && !e.past ? ' ' + CHALLENGE_EXTRA[e.id].emoji : ''}</span><br />
         <span className="s">
           {e.type === 'wedstrijd'
             ? <><Icon name="pin" /> {e.place}{e.km != null ? ` (${e.km} km)` : ''}{e.distances ? <><br /><Icon name="route" /> {e.distances}</> : ''}</>

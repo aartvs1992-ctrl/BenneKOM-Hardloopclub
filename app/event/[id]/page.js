@@ -45,7 +45,7 @@ export default function EventPage() {
         <span><span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span><span className="eyebrow">{rel(e.date)}</span></span>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
         {CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}
-        <h1>{e.title}{CHALLENGE_EXTRA[e.id]?.emoji && !e.past ? ' ' + CHALLENGE_EXTRA[e.id].emoji : ''}</h1>
+        <h1>{(e.type === 'training' && workoutFor(e.date)?.highlight) ? workoutFor(e.date).title : e.title}{CHALLENGE_EXTRA[e.id]?.emoji && !e.past ? ' ' + CHALLENGE_EXTRA[e.id].emoji : ''}</h1>
       </EventHero>
       <CancelBanner id={e.id} />
       {e.type === 'challenge' && !e.past && <ChallengeExtra e={e} />}
