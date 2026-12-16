@@ -49,6 +49,7 @@ export default function EventPage() {
       </EventHero>
       <CancelBanner id={e.id} />
       {e.type === 'challenge' && !e.past && <ChallengeExtra e={e} />}
+      {isTraining && workoutFor(e.date) && <Workout w={workoutFor(e.date)} />}
       <div className="section">
         <div className="readout">
           <div><span className="lbl">Datum</span><span className="big" style={{ fontSize: 16 }}>{p.w} {p.d} {p.m}</span></div>
@@ -149,7 +150,6 @@ export default function EventPage() {
         </section>
       )}
 
-      {isTraining && workoutFor(e.date) && <Workout w={workoutFor(e.date)} />}
       {isTraining && !workoutFor(e.date) && e.kind === 'duurloop' && (
         <div className="panel callout">
           <b>Rustig, in groepjes op elk tempo</b>
