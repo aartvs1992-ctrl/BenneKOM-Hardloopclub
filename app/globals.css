@@ -1201,3 +1201,8 @@ textarea.input{font-family:inherit}
 .singlet-news b{font-family:var(--f-display);font-size:19px;text-transform:uppercase;line-height:1.05}
 .sn-tag{align-self:flex-start;padding:2px 9px;border-radius:999px;background:var(--gold);color:#071E3E;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 .sn-x{border:0;background:var(--soft);color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;align-self:start}
+/* Na de training (bijv. nieuwjaarsborrel) */
+.wo-after{margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(245,185,19,.2),rgba(245,185,19,.06));border:1.5px solid rgba(245,185,19,.45);display:flex;flex-direction:column;gap:6px}
+.wo-after b{font-family:var(--f-display);font-size:21px;text-transform:uppercase;color:#F5B913}
+.wo-after p{margin:0;font-size:15px;line-height:1.4}
+.wo-after-ask{font-weight:700}

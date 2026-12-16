@@ -52,6 +52,13 @@ export function Workout({ w }) {
         ))}
         <li className="wo-step easy"><span className="wo-big">Uit</span><span><b>{w.cool}</b><br /><span className="small">Rustig, samen</span></span></li>
       </ol>
+      {w.after && (
+        <div className="wo-after">
+          <b>{w.after.title}</b>
+          <p>{w.after.text}</p>
+          {w.after.ask && <p className="wo-after-ask">{w.after.ask}</p>}
+        </div>
+      )}
       <div className="wo-explain">
         {[...new Set(w.sets.map((s) => s.zone))].filter((z) => z !== 'hard').map((z) => (
           <p key={z}>
