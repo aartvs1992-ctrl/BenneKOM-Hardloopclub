@@ -1,5 +1,5 @@
 'use client';
-// Op Home: een uitgelichte training (bijv. CS-test + nieuwjaarsborrel) al ruim van tevoren naar voren halen,
+// Op Home: een uitgelichte training (bijv. CS-test + nieuwjaarsproost) al ruim van tevoren naar voren halen,
 // ook als hij nog niet de eerstvolgende training is. Met hoeveel er komen en direct aanmelden.
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -35,7 +35,7 @@ export default function HighlightCard({ skip }) {
   return (
     <section className="panel hl-card" ref={ref}>
       <span className="hl-sparks" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--x': (i * 37) % 100 + '%', '--y': (i * 53) % 100 + '%', '--d': (i % 7) * 0.35 + 's' }} />)}</span>
-      <span className="hl-ribbon" aria-hidden="true">🎆 Proost op 2027 🍾</span>
+      <span className="hl-ribbon" aria-hidden="true">🎆 Proost op 2027 🥂</span>
       <Link href={'/event/' + e.id} className="hl-top">
         <span className="hl-date"><span className="d">{p.d}</span><span className="m">{p.w} {p.m}</span></span>
         <span style={{ minWidth: 0 }}>

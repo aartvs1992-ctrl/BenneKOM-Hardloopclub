@@ -36,6 +36,13 @@ export function Workout({ w }) {
       <span className="eyebrow">Op het programma</span>
       <h2 className="wo-title">{w.title}</h2>
       {w.intro && <p className="wo-intro">{w.intro}</p>}
+      {w.before && (
+        <div className="wo-after">
+          <b>{w.before.title}</b>
+          <p>{w.before.text}</p>
+          {w.before.ask && <p className="wo-after-ask">{w.before.ask}</p>}
+        </div>
+      )}
       <Strip w={w} />
       <ol className="wo-steps">
         <li className="wo-step easy"><span className="wo-big">In</span><span><b>{w.warm}</b>{w.warmNote && <span className="small"> · {w.warmNote}</span>}{w.warmEasy !== false && <><br /><span className="small">Rustig, samen</span></>}</span></li>
