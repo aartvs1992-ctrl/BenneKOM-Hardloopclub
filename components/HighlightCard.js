@@ -36,6 +36,7 @@ export default function HighlightCard({ skip }) {
     <section className="panel hl-card" ref={ref}>
       <span className="hl-sparks" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--x': (i * 37) % 100 + '%', '--y': (i * 53) % 100 + '%', '--d': (i % 7) * 0.35 + 's' }} />)}</span>
       <span className="hl-ribbon" aria-hidden="true">🎆 Proost op 2027 🥂</span>
+      {w.highlight.image && <Link href={'/event/' + e.id} className="hl-photo" style={{ backgroundImage: `url(${w.highlight.image})` }} aria-hidden="true" tabIndex={-1} />}
       <Link href={'/event/' + e.id} className="hl-top">
         <span className="hl-date"><span className="d">{p.d}</span><span className="m">{p.w} {p.m}</span></span>
         <span style={{ minWidth: 0 }}>

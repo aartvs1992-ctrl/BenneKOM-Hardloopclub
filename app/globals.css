@@ -1233,3 +1233,10 @@ textarea.input{font-family:inherit}
 @keyframes hl-shine{0%{background-position:100% 0}60%,100%{background-position:-60% 0}}
 .hl-top,.hl-text,.hl-foot{position:relative;z-index:1}
 @media (prefers-reduced-motion: reduce){.hl-card,.hl-sparks i,.hl-title{animation:none}.hl-sparks i{opacity:.7}.hl-title{color:#F4F1E6;background:none}}
+
+/* Uitgelichte training: foto bovenin de kaart */
+.hl-card:has(.hl-photo){padding-top:16px}
+.hl-photo{display:block;margin:-16px -16px 0;height:170px;background:center 8%/cover no-repeat;position:relative}
+.hl-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,30,62,.15) 0%,rgba(7,30,62,0) 45%,rgba(7,30,62,.85) 92%,#071E3E 100%)}
+.hl-card:has(.hl-photo) .hl-sparks{z-index:1}
+.hl-card:has(.hl-photo):after{z-index:1}

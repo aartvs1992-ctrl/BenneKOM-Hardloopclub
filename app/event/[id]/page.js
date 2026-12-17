@@ -41,7 +41,7 @@ export default function EventPage() {
     <>
       <ErrorNote />
       {/* Grote foto van rand tot rand, met de titel erop; beweegt bij scrollen langzamer mee (parallax) */}
-      <EventHero id={e.id} img={dt.image || HERO_FALLBACK[e.type] || '/club/de-hele-groep.jpg'}>
+      <EventHero id={e.id} pos={e.type === 'training' ? workoutFor(e.date)?.highlight?.imagePos : undefined} img={(e.type === 'training' && workoutFor(e.date)?.highlight?.image) || dt.image || HERO_FALLBACK[e.type] || '/club/de-hele-groep.jpg'}>
         <span><span className={'tag ' + e.type}>{TYPE_LABEL[e.type]}</span><span className="eyebrow">{rel(e.date)}</span></span>
         {e.featured && !e.past && <span className="feat"><Icon name="star" /> {e.featured}</span>}
         {CANCELLED[e.id] && <span className="tag cancelled">Gaat niet door</span>}
@@ -417,7 +417,7 @@ function Deadline({ iso }) {
 
 const HERO_FALLBACK = { samenloop: '/club/groep-lacht.jpg', wedstrijd: '/club/klaar-voor-de-start.jpg', training: '/club/groep-in-de-laan.jpg', challenge: '/club/challenge-start.jpg' };
 
-function EventHero({ id, img, children }) {
+function EventHero({ id, img, pos, children }) {
   const ref = useRef(null);
   const box = useRef(null);
   // Kwam je via een rij in de agenda? Dan groeit de grote foto uit die rij en vliegt het datumblokje naar 'Datum'
@@ -469,7 +469,7 @@ function EventHero({ id, img, children }) {
     <div className="ev-hero" ref={box}>
       <div className="ev-hero-img" ref={ref}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={thumb(img, 1200)} alt="" fetchPriority="high" />
+        <img src={thumb(img, 1200)} alt="" fetchPriority="high" style={pos ? { objectPosition: pos } : undefined} />
       </div>
       <div className="ev-hero-txt">{children}</div>
     </div>
