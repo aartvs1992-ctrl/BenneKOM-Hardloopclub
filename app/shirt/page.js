@@ -46,8 +46,8 @@ export default function Shirt() {
 
       {SHIRT_ROUND.closed ? (
       <div className="panel callout">
-        <b>Besteld! Deze bestelronde is gesloten</b>
-        <p>De shirts zijn besteld bij Bioracer en worden {SHIRT_ROUND.delivery} geleverd. Sta je op de lijst? Betaal hieronder je shirt in de app met iDEAL.</p>
+        <b>{SHIRT_ROUND.arrived ? 'De shirts zijn binnen! 🎉' : 'Besteld! Deze bestelronde is gesloten'}</b>
+        <p>{SHIRT_ROUND.arrived ? `Sta je op de lijst? Je kunt je shirt ophalen ${SHIRT_ROUND.pickup}. Nog niet betaald? Betaal hieronder in de app met iDEAL.` : `De shirts zijn besteld bij Bioracer en worden ${SHIRT_ROUND.delivery} geleverd. Sta je op de lijst? Betaal hieronder je shirt in de app met iDEAL.`}</p>
         <p className="small muted" style={{ margin: 0 }}>Deze ronde gemist? Bij de volgende bestelronde kun je weer aanvinken.</p>
         {data.shirtCount > 0 && <span className="small muted">In totaal {data.shirtCount} shirts besteld.</span>}
       </div>
@@ -124,7 +124,7 @@ function ShirtRow({ s }) {
             <span className="small muted">Besteld voor jou: maat {mine.size}, {mine.qty}×.</span>
             {PAY.shirts && (
               <PayBox amount={s.price * mine.qty} desc={`${s.name} ${mine.size} ${mine.qty}x ${data.me?.name || local.name || ''}`} paid={mine.paid} reported={mine.paidReported}
-                report={{ what: 'shirt', item: s.id }} note={`Besteld bij Bioracer, levering ${SHIRT_ROUND.delivery}. Betaal hier je shirt.`} />
+                report={{ what: 'shirt', item: s.id }} note={SHIRT_ROUND.arrived ? `Je shirt ligt klaar: ophalen ${SHIRT_ROUND.pickup}. Betaal hier je shirt.` : `Besteld bij Bioracer, levering ${SHIRT_ROUND.delivery}. Betaal hier je shirt.`} />
             )}
           </div>
         ) : <span className="small muted">Bestelronde gesloten.</span>}

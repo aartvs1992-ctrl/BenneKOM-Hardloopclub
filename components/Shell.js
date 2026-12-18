@@ -8,6 +8,7 @@ import { Avatar } from './ui';
 import Welcome from './Welcome';
 import { BadgeWatcher } from './BadgeUnlock';
 import PromoSheet from './PromoSheet';
+import ShirtSheet from './ShirtSheet';
 import Gestures from './Gestures';
 import SegSlider from './SegSlider';
 
@@ -107,6 +108,7 @@ export default function Shell({ children }) {
       {me && <BadgeWatcher />}
       {me && <PromoSheet />}
       {me && <CancelNotice />}
+      {me && <ShirtSheet />}
       <Gestures />
       <SegSlider />
       <nav className={'tabbar' + (compact ? ' compact' : '')} aria-label="Hoofdmenu">

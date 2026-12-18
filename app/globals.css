@@ -1240,3 +1240,12 @@ textarea.input{font-family:inherit}
 .hl-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,30,62,.15) 0%,rgba(7,30,62,0) 45%,rgba(7,30,62,.85) 92%,#071E3E 100%)}
 .hl-card:has(.hl-photo) .hl-sparks{z-index:1}
 .hl-card:has(.hl-photo):after{z-index:1}
+
+/* Pop-up: je shirt ligt klaar */
+.unlock.popup.shirt-pop{padding-top:0;overflow-x:hidden}
+.shirt-pop-img{display:block;width:calc(100% + 44px);margin:0 -22px 4px;height:170px;object-fit:cover;object-position:center 25%;border-radius:24px 24px 0 0;flex:none}
+.shirt-pop .promo-x{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);z-index:1}
+.shirt-pop-list{list-style:none;padding:0;margin:0;width:100%;display:flex;flex-direction:column;gap:6px}
+.shirt-pop-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:15px;text-align:left}
+.shirt-pop-list b{color:#F5B913;white-space:nowrap}
+.shirt-pop-list b.ok{color:#7BD39A;display:inline-flex;align-items:center;gap:4px}
