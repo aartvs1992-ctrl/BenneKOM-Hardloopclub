@@ -63,7 +63,7 @@ export default function ShirtSheet() {
               {s.paid || s.paidReported ? <b className="ok"><Icon name="check" /> Betaald</b> : <b>{euro((SHIRTS.find((x) => x.id === s.item)?.price || 0) * (s.qty || 1))}</b>}</li>
           ))}
         </ul>
-        <p className="unlock-text promo-text">Ophalen: <b>{SHIRT_ROUND.pickup}</b>. Kun je dan niet? Laat het Aart even weten.</p>
+        <p className="unlock-text promo-text">Ophalen: <b>{SHIRT_ROUND.pickup}</b>.</p>
         <div className="unlock-actions">
           {toPay > 0
             ? <><Link className="btn btn-gold" href="/shirt" onClick={close}>Betaal {euro(toPay)} in de app</Link>
