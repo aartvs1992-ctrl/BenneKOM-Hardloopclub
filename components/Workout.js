@@ -67,7 +67,7 @@ export function Workout({ w }) {
         </div>
       )}
       <div className="wo-explain">
-        {[...new Set(w.sets.map((s) => s.zone))].filter((z) => z !== 'hard').map((z) => (
+        {[...new Set(w.sets.flatMap((s) => [s.zone, ...(s.parts || []).filter((p) => p.zone).map((p) => p.zone)]))].filter((z) => z !== 'hard').map((z) => (
           <p key={z}>
             <b>Wat is {ZONES[z].short}?</b> {ZONES[z].summary}{' '}
             {ZONES[z].href ? <Link className="wo-more" href={ZONES[z].href}>{ZONES[z].hrefLabel || 'Naar de coopertest ›'}</Link> : !ZONES[z].hidden && <Link className="wo-more" href={'/tools#' + z}>Meer over {ZONES[z].short} ›</Link>}
