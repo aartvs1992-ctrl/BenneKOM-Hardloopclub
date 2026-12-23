@@ -15,7 +15,6 @@ import Icon from '@/components/Icon';
 import Weather from '@/components/Weather';
 import PhotoNudge from '@/components/PhotoNudge';
 import SingletNews from '@/components/SingletNews';
-import PaceGameNudge from '@/components/PaceGameNudge';
 import HighlightCard from '@/components/HighlightCard';
 
 export default function Home() {
@@ -41,7 +40,6 @@ export default function Home() {
       <InstallBanner />
       <PhotoNudge />
       {next && <NextTraining e={next} img={heroImg} />}
-      <PaceGameNudge />
       <HighlightCard skip={next?.id} />
       <SingletNews />
 

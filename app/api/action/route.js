@@ -4,9 +4,7 @@ import { all, find, insert, update, upsert, remove, claimSinglet } from '@/lib/d
 import { SINGLET, SHIRTS, SHIRT_ROUND } from '@/lib/content';
 import { buildState } from '@/lib/state';
 import { PACK_HEADER } from '@/lib/pack';
-import { withTrainings, todayISO } from '@/lib/club';
-import { workoutFor } from '@/lib/workouts';
-import { checkLaps } from '@/lib/paceGame';
+import { withTrainings } from '@/lib/club';
 import { sendPush as pushNow, sendPushToDevices } from '@/lib/push';
 
 // Meldingen pas versturen nadat het antwoord terug is, zodat de knop meteen reageert
@@ -146,21 +144,6 @@ export async function POST(req) {
       }
       case 'deleteRace': {
         await remove('race_results', { device_id: device, event_id: String(b.eventId || '').slice(0, 120) });
-        break;
-      }
-      // Blinde drempel: rondetijden invullen of aanpassen, vanaf de trainingsdag tot de sluiting
-      case 'paceGame':
-      case 'deletePaceGame': {
-        const game = workoutFor(clean(b.gameId, 10))?.game;
-        if (!game) return bad('Deze training bestaat niet.');
-        const day = todayISO();
-        if (day < game.id) return bad('Invullen kan vanaf de trainingsdag.');
-        if (day > game.closes) return bad('De ranglijst is gesloten.');
-        if (b.action === 'deletePaceGame') { await remove('pace_game_results', { game_id: game.id, device_id: device }); break; }
-        if (!name) return bad('Vul eerst je naam in bij Meer.');
-        const wrong = checkLaps(b.laps, game);
-        if (wrong) return bad(wrong);
-        await upsert('pace_game_results', { game_id: game.id, device_id: device, name, laps: b.laps }, ['game_id', 'device_id']);
         break;
       }
       case 'addCs': {
@@ -351,7 +334,6 @@ export async function POST(req) {
   } catch (e) {
     if (/events_type_check|violates check/.test(String(e.message))) return bad('Samen lopen is nog niet ingesteld: draai updates.sql in Supabase.', 500);
     if (/paid_reported_at|paid/.test(String(e.message)) && /column/.test(String(e.message))) return bad(`Betalen is nog niet ingesteld: draai ${b.what === 'event' ? '023_betalen_events.sql' : '021_betalen.sql'} in Supabase.`, 500);
-    if (/pace_game_results/.test(String(e.message))) return bad('De ranglijst is nog niet ingesteld: draai 042_blinde_drempel.sql in Supabase.', 500);
     if (/cooper_results/.test(String(e.message))) return bad('De coopertest is nog niet ingesteld: draai 028_coopertest.sql in Supabase.', 500);
     if (/singlet_claims|claim_singlet/.test(String(e.message))) return bad('Singlets claimen is nog niet ingesteld: draai 019_singlets.sql in Supabase.', 500);
     if (/shirt_interest/.test(String(e.message))) return bad('Shirtbestellingen zijn nog niet ingesteld: draai updates.sql in Supabase.', 500);
