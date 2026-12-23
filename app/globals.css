@@ -1256,17 +1256,13 @@ textarea.input{font-family:inherit}
 .pg-pace input{width:100%;min-height:44px;accent-color:var(--gold)}
 .pg-goal{background:var(--navy);color:#F4F1E6;border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .pg-goal b{font-size:56px;line-height:1.1;color:#E2B74A}
-.pg-rounds{list-style:none;margin:0;padding:0}
-.pg-rounds li{display:grid;grid-template-columns:32px minmax(0,1fr) 88px;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.pg-n{font-family:var(--f-display);font-weight:800;font-size:36px;line-height:1;color:var(--gold-ink)}
-.pg-what{display:flex;flex-direction:column}
-.pg-what b{font-family:var(--f-display);font-size:20px;line-height:1.15}
-.pg-rounds .input{text-align:center;font-size:18px;font-weight:700;padding-inline:4px}
-.pg-res{grid-column:2/-1;font-weight:700;color:var(--ok)}
-.pg-res:empty{display:none}
-.pg-res.hit{color:#B3261E}
-:root[data-theme="dark"] .pg-res.hit{color:#FF9A8F}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pg-res.hit{color:#FF9A8F}}
-.pg-total{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:12px}
-.pg-total>span{display:flex;flex-direction:column}
-.pg-total b{font-size:24px}
+.pg-win{font-family:var(--f-display);font-weight:800;font-size:34px;line-height:1.05;color:#E2B74A;margin-top:10px}
+.pg-laps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pg-laps .input{font-size:18px;font-weight:700}
+.pg-n{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1;color:var(--gold-ink)}
+.pg-what{display:flex;flex-direction:column;min-width:0}
+.pg-rank,.pg-pens{list-style:none;margin:0;padding:0}
+.pg-rank li{display:grid;grid-template-columns:28px 36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid var(--line)}
+.pg-rank li:first-child,.pg-pens li:first-child{border-top:0}
+.pg-rank li.me{background:var(--soft);border-radius:10px}
+.pg-pens li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
