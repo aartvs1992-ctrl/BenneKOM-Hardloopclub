@@ -12,6 +12,7 @@ import { CHALLENGE_EASY, CHALLENGE_EXTRA } from '@/lib/challenge';
 import { Gallery } from '@/components/Gallery';
 import PayBox from '@/components/PayBox';
 import { Workout } from '@/components/Workout';
+import PaceGame from '@/components/PaceGame';
 import { workoutFor } from '@/lib/workouts';
 import { thumb } from '@/lib/img';
 import { RaceResultsBlock } from '@/components/RaceResults';
@@ -50,6 +51,7 @@ export default function EventPage() {
       <CancelBanner id={e.id} />
       {e.type === 'challenge' && !e.past && <ChallengeExtra e={e} />}
       {isTraining && workoutFor(e.date) && <Workout w={workoutFor(e.date)} />}
+      {isTraining && workoutFor(e.date)?.game && <PaceGame game={workoutFor(e.date).game} />}
       <div className="section">
         <div className="readout">
           <div><span className="lbl">Datum</span><span className="big" style={{ fontSize: 16 }}>{p.w} {p.d} {p.m}</span></div>
