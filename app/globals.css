@@ -1249,3 +1249,24 @@ textarea.input{font-family:inherit}
 .shirt-pop-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:15px;text-align:left}
 .shirt-pop-list b{color:#F5B913;white-space:nowrap}
 .shirt-pop-list b.ok{color:#7BD39A;display:inline-flex;align-items:center;gap:4px}
+
+/* Blinde drempel: rondes op gevoel met straffen (components/PaceGame.js) */
+.pg-pace{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center}
+.pg-pace .btn{padding:0;font-size:22px;min-height:48px}
+.pg-pace input{width:100%;min-height:44px;accent-color:var(--gold)}
+.pg-goal{background:var(--navy);color:#F4F1E6;border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pg-goal b{font-size:56px;line-height:1.1;color:#E2B74A}
+.pg-rounds{list-style:none;margin:0;padding:0}
+.pg-rounds li{display:grid;grid-template-columns:32px minmax(0,1fr) 88px;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.pg-n{font-family:var(--f-display);font-weight:800;font-size:36px;line-height:1;color:var(--gold-ink)}
+.pg-what{display:flex;flex-direction:column}
+.pg-what b{font-family:var(--f-display);font-size:20px;line-height:1.15}
+.pg-rounds .input{text-align:center;font-size:18px;font-weight:700;padding-inline:4px}
+.pg-res{grid-column:2/-1;font-weight:700;color:var(--ok)}
+.pg-res:empty{display:none}
+.pg-res.hit{color:#B3261E}
+:root[data-theme="dark"] .pg-res.hit{color:#FF9A8F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pg-res.hit{color:#FF9A8F}}
+.pg-total{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:12px}
+.pg-total>span{display:flex;flex-direction:column}
+.pg-total b{font-size:24px}
